@@ -1,7 +1,7 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Trail } from '@react-three/drei';
 import { useReducedMotion } from 'framer-motion';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 type RotorProps = {
@@ -115,14 +115,84 @@ function DroneModel() {
   );
 }
 
-function DroneFlight() {
+function ProbeBurst({ origin, born }: { origin: THREE.Vector3; born: number }) {
+  const shards = useRef<THREE.InstancedMesh>(null);
+  const ring = useRef<THREE.Mesh>(null);
+  const flash = useRef<THREE.Mesh>(null);
+  const light = useRef<THREE.PointLight>(null);
+  const laser = useRef<THREE.Line>(null);
+  const group = useRef<THREE.Group>(null);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+  const velocities = useMemo(() => Array.from({ length: 48 }, (_, i) => {
+    const angle = i * 2.399963;
+    const y = 1 - (i / 47) * 2;
+    const radius = Math.sqrt(1 - y * y);
+    return new THREE.Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius).multiplyScalar(0.6 + (i % 7) * 0.18);
+  }), []);
+  const laserGeometry = useMemo(() => new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2.2, -1.4, 1.2), new THREE.Vector3()]), []);
+  const laserObject = useMemo(() => new THREE.Line(laserGeometry, new THREE.LineBasicMaterial({ color: '#67e8f9', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })), [laserGeometry]);
+  useEffect(() => () => { laserGeometry.dispose(); laserObject.material.dispose(); }, [laserGeometry, laserObject]);
+
+  useFrame(({ clock }) => {
+    const age = clock.elapsedTime - born;
+    const fade = Math.max(0, 1 - age / 1.6);
+    if (group.current) group.current.visible = age < 1.7;
+    if (age >= 1.7) return;
+    if (shards.current) {
+      velocities.forEach((velocity, i) => {
+        dummy.position.copy(velocity).multiplyScalar(age);
+        dummy.position.y -= age * age * 0.48;
+        dummy.rotation.set(age * (i % 4 + 1), age * (i % 6 + 1), i + age * 3);
+        dummy.scale.set(0.022 * fade, (0.06 + (i % 3) * 0.018) * fade, 0.022 * fade);
+        dummy.updateMatrix();
+        shards.current!.setMatrixAt(i, dummy.matrix);
+      });
+      shards.current.instanceMatrix.needsUpdate = true;
+      (shards.current.material as THREE.MeshBasicMaterial).opacity = fade;
+    }
+    if (ring.current) {
+      ring.current.scale.setScalar(0.2 + age * 3.1);
+      (ring.current.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 1 - age / 0.8) ** 2;
+    }
+    if (flash.current) {
+      flash.current.scale.setScalar(0.16 + age * 1.5);
+      (flash.current.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 0.95 - age * 5);
+    }
+    if (light.current) light.current.intensity = Math.max(0, 7 - age * 35);
+    if (laser.current) (laser.current.material as THREE.LineBasicMaterial).opacity = Math.max(0, 1 - age * 7);
+  });
+
+  return <group ref={group} position={origin}>
+    <instancedMesh ref={shards} args={[undefined, undefined, 48]} frustumCulled={false}>
+      <boxGeometry args={[1, 1, 1]} />
+      <meshBasicMaterial color="#a5f3fc" transparent blending={THREE.AdditiveBlending} depthWrite={false} />
+    </instancedMesh>
+    <mesh ref={ring}><ringGeometry args={[0.48, 0.51, 64]} /><meshBasicMaterial color="#b19bff" transparent side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+    <mesh ref={flash}><sphereGeometry args={[1, 24, 16]} /><meshBasicMaterial color="#e2fbff" transparent blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+    <primitive ref={laser} object={laserObject} />
+    <pointLight ref={light} color="#a5f3fc" distance={5} />
+  </group>;
+}
+
+function DroneFlight({ destroyed, targetRef }: { destroyed: boolean; targetRef: RefObject<HTMLButtonElement | null> }) {
   const flight = useRef<THREE.Group>(null);
-  const { viewport } = useThree();
+  const { viewport, camera, size, clock } = useThree();
+  const flightStart = useRef(0);
+  const [impact, setImpact] = useState<{ origin: THREE.Vector3; born: number } | null>(null);
+  const projected = useMemo(() => new THREE.Vector3(), []);
   const trailColor = useMemo(() => new THREE.Color('#4de9ff'), []);
+
+  useEffect(() => {
+    if (destroyed && flight.current) setImpact({ origin: flight.current.position.clone(), born: clock.elapsedTime });
+    if (!destroyed) flightStart.current = clock.elapsedTime;
+  }, [destroyed, clock]);
 
   useFrame((state) => {
     if (!flight.current) return;
-    const cycle = (state.clock.elapsedTime % 18) / 18;
+    flight.current.visible = !destroyed;
+    if (targetRef.current) targetRef.current.style.visibility = destroyed ? 'hidden' : 'visible';
+    if (destroyed) return;
+    const cycle = ((state.clock.elapsedTime - flightStart.current) % 18) / 18;
     const arc = Math.sin(cycle * Math.PI);
     const start = -viewport.width / 2 - 3.2;
     const end = viewport.width / 2 + 3.2;
@@ -139,20 +209,38 @@ function DroneFlight() {
     );
     const scale = 0.2 + arc * 0.065;
     flight.current.scale.setScalar(scale);
+    projected.copy(flight.current.position).project(camera);
+    if (targetRef.current) {
+      const x = (projected.x + 1) / 2 * size.width;
+      const y = (1 - projected.y) / 2 * size.height;
+      targetRef.current.style.transform = `translate3d(${x - 46}px, ${y - 34}px, 0)`;
+      targetRef.current.style.visibility = x < 30 || x > size.width - 30 ? 'hidden' : 'visible';
+    }
   });
 
   return (
-    <Trail width={0.24} length={3.8} color={trailColor} attenuation={(width) => width * width}>
+    <>
+    <Trail width={destroyed ? 0 : 0.24} length={3.8} color={trailColor} attenuation={(width) => width * width}>
       <group ref={flight}>
         <DroneModel />
       </group>
     </Trail>
+    {impact && <ProbeBurst key={impact.born} {...impact} />}
+    </>
   );
 }
 
-export default function HeroDrone() {
+export default function HeroDrone({ lang = 'en' }: { lang?: 'en' | 'sk' }) {
   const shouldReduceMotion = useReducedMotion();
   const [isCompact, setIsCompact] = useState(true);
+  const [destroyed, setDestroyed] = useState(false);
+  const targetRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!destroyed) return;
+    const timer = setTimeout(() => setDestroyed(false), 6000);
+    return () => clearTimeout(timer);
+  }, [destroyed]);
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 820px)');
@@ -165,7 +253,7 @@ export default function HeroDrone() {
   if (shouldReduceMotion || isCompact) return null;
 
   return (
-    <div className="hero-drone" aria-hidden="true">
+    <div className="hero-drone">
       <Canvas
         dpr={[0.7, 1.2]}
         camera={{ position: [0, 0, 10], fov: 40, near: 0.1, far: 40 }}
@@ -174,9 +262,10 @@ export default function HeroDrone() {
         <ambientLight intensity={0.78} />
         <directionalLight position={[4, 6, 7]} color="#b8f6ff" intensity={2.1} />
         <directionalLight position={[-4, 2, 3]} color="#a985ff" intensity={1.35} />
-        <DroneFlight />
+        <DroneFlight destroyed={destroyed} targetRef={targetRef} />
       </Canvas>
-      <div className="hero-drone__readout"><i />AUTONOMOUS VISION PROBE</div>
+      <button ref={targetRef} type="button" className="hero-drone__target" disabled={destroyed} onClick={() => setDestroyed(true)} aria-label={lang === 'sk' ? 'Zostreliť lietajúcu sondu' : 'Zap the flying probe'}><span>{lang === 'sk' ? 'ZOSTRELIŤ' : 'CLICK TO ZAP'}</span></button>
+      <div className={`hero-drone__readout${destroyed ? ' is-disrupted' : ''}`} aria-hidden="true"><i />{destroyed ? 'SIGNAL LOST · REASSEMBLING' : 'AUTONOMOUS VISION PROBE'}</div>
     </div>
   );
 }

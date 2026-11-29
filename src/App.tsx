@@ -30,7 +30,6 @@ import { readPreference, savePreference } from './lib/preferences';
 
 const SignalBackground = lazy(() => import('./components/SignalBackground'));
 const HeroDrone = lazy(() => import('./components/HeroDrone'));
-const Profile3D = lazy(() => import('./components/Profile3D'));
 const InteractiveCharts = lazy(() => import('./components/InteractiveCharts'));
 const ResearchPlayground = lazy(() => import('./components/ResearchPlayground'));
 const JaroCompanion = lazy(() => import('./components/JaroCompanion'));
@@ -342,7 +341,7 @@ export default function App() {
       <main id="top" className="site-content">
         <div id="main-content" tabIndex={-1} />
         <section className="hero-section" aria-labelledby="hero-title">
-          <Suspense fallback={null}><HeroDrone /></Suspense>
+          <Suspense fallback={null}><HeroDrone lang={lang} /></Suspense>
           <motion.div className="hero-copy" style={{ y: heroY, opacity: heroOpacity }}>
             <motion.div className="availability-pill" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
               <span className="availability-pill__pulse" />{t.status}
@@ -364,12 +363,7 @@ export default function App() {
             <a className="hero-direct-contact" href={`mailto:${identity.email}`}><Mail size={15} />{identity.email}</a>
           </motion.div>
 
-          <motion.div className="hero-visual" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 0.18 }}>
-            <div className="hero-visual__label"><span>{t.visualLabel}</span><i /></div>
-            <Suspense fallback={<div className="profile3d-skeleton" aria-label="Loading interactive avatar" />}>
-              <Profile3D theme={theme} lang={lang} />
-            </Suspense>
-          </motion.div>
+          {!isJaroHidden && <div className="hero-companion-host" />}
 
           <div className="hero-metrics">
             {t.heroMetrics.map((metric, index) => (

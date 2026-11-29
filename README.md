@@ -19,6 +19,8 @@ To finish a domain migration: register/select the owner's domain, configure GitH
 
 `public/companion/jaro.webp` is a local export of the owner's existing v2 Jaro atlas (192×208 cells, 8×11 grid). It needs no Pets API or expiring URL in the browser. `source.json` records its stable source identity. The site does not modify the active pet in the app.
 
-The companion greets, occasionally walks on desktop, looks toward nearby pointer movement and opens the contact options. On mobile it sits in the hero visual instead of covering page buttons. Reduced-motion preferences stop sprite animation; background tabs pause it. Visitors can hide it and restore it from the footer.
+The companion greets, occasionally walks on desktop, looks toward nearby pointer movement and opens the contact options. On mobile it sits below the hero text instead of covering page buttons. Reduced-motion preferences stop sprite animation; background tabs and off-screen sprites pause it. Visitors can hide it and restore it from the footer. The former placeholder portrait card has been removed.
 
 The optional `scripts/prepare-web-assets.py` reproduces favicon PNGs and the optimized atlas from a downloaded source at `.codex-tools/jaro-spritesheet.png`, using Pillow. Generated production assets are checked in, so Python and Pets access are not needed for normal builds.
+
+On desktop, the flying probe can be clicked or focused and activated with Enter. A brief light burst, shockwave and 48 fragments replace the probe; it returns after a six-second cooldown. The actual hit target follows the rendered projection and does not intercept the rest of the page. The effect is disabled on mobile and with reduced motion.

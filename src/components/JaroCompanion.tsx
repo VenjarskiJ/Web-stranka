@@ -39,7 +39,7 @@ export default function JaroCompanion({ lang, onContact, onHide }: {
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 820px)');
-    const place = () => setMobileHost(media.matches ? document.querySelector('.hero-visual') : null);
+    const place = () => setMobileHost(media.matches ? document.querySelector('.hero-companion-host') : null);
     place();
     media.addEventListener('change', place);
     return () => media.removeEventListener('change', place);
