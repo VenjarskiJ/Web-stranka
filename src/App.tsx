@@ -24,12 +24,16 @@ import {
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import ContactModal from './components/ContactModal';
 import { DecodeText, Reveal, SectionHeading } from './components/MotionPrimitives';
+import PublicationList from './components/PublicationList';
+import { identity } from './content/site';
+import { readPreference, savePreference } from './lib/preferences';
 
 const SignalBackground = lazy(() => import('./components/SignalBackground'));
 const HeroDrone = lazy(() => import('./components/HeroDrone'));
 const Profile3D = lazy(() => import('./components/Profile3D'));
 const InteractiveCharts = lazy(() => import('./components/InteractiveCharts'));
 const ResearchPlayground = lazy(() => import('./components/ResearchPlayground'));
+const JaroCompanion = lazy(() => import('./components/JaroCompanion'));
 
 type Language = 'en' | 'sk';
 type Theme = 'dark' | 'light';
@@ -135,7 +139,7 @@ const copy = {
     aboutTitle: 'Medzi pixelmi a priestorovou inteligenciou',
     aboutDescription: 'Výskumník, pedagóg a vývojár na prieniku geometrie, počítačového videnia a signálov.',
     aboutP1:
-      'Inžiniersky titul v odbore telekomunikácie som získal na Slovenskej technickej univerzite v Bratislave v roku 2021 a následne som pokračoval doktorandským výskumom v oblasti 3D počítačového videnia, vdaka ktorému som získal titul PhD.',
+      'Inžiniersky titul v odbore telekomunikácie som získal na Slovenskej technickej univerzite v Bratislave v roku 2021. Nadviazal som doktorandským výskumom v oblasti 3D počítačového videnia a získal titul PhD.',
     aboutP2:
       'Na Ústave multimediálnych informačných a komunikačných technológií prepájam základný výskum, robustné softvérové riešenia a univerzitné vzdelávanie.',
     aboutP3:
@@ -221,8 +225,9 @@ const publications = [
 const navIds = ['about', 'skills', 'research', 'lab', 'publications', 'contact'] as const;
 
 export default function App() {
-  const [theme, setTheme] = useState<Theme>('dark');
-  const [lang, setLang] = useState<Language>('en');
+  const [theme, setTheme] = useState<Theme>(() => readPreference('theme', ['dark', 'light'], 'dark'));
+  const [lang, setLang] = useState<Language>(() => readPreference('lang', ['en', 'sk'], 'en'));
+  const [isJaroHidden, setIsJaroHidden] = useState(() => readPreference('companion', ['shown', 'hidden'], 'shown') === 'hidden');
   const [activeSection, setActiveSection] = useState<(typeof navIds)[number]>('about');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -236,11 +241,34 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.style.colorScheme = theme;
+    savePreference('theme', theme);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#030609' : '#f1f7fb');
   }, [theme]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    savePreference('lang', lang);
+    document.title = lang === 'sk' ? 'Jaroslav Venjarski | Počítačové videnie a výskumný vývoj' : identity.title;
   }, [lang]);
+
+  useEffect(() => {
+    savePreference('companion', isJaroHidden ? 'hidden' : 'shown');
+  }, [isJaroHidden]);
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const button = document.querySelector<HTMLButtonElement>('.project-modal__close');
+    button?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedProject(null);
+      if (event.key === 'Tab') { event.preventDefault(); button?.focus(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener('keydown', onKey); previousFocus?.focus(); };
+  }, [selectedProject]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -269,6 +297,7 @@ export default function App() {
 
   return (
     <div className="site-shell">
+      <a className="skip-link" href="#main-content">{lang === 'sk' ? 'Prejsť na obsah' : 'Skip to content'}</a>
       <Suspense fallback={null}><SignalBackground /></Suspense>
       <motion.div className="scroll-progress" style={{ scaleX: scrollYProgress }} />
 
@@ -311,12 +340,14 @@ export default function App() {
       </AnimatePresence>
 
       <main id="top" className="site-content">
+        <div id="main-content" tabIndex={-1} />
         <section className="hero-section" aria-labelledby="hero-title">
           <Suspense fallback={null}><HeroDrone /></Suspense>
           <motion.div className="hero-copy" style={{ y: heroY, opacity: heroOpacity }}>
             <motion.div className="availability-pill" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
               <span className="availability-pill__pulse" />{t.status}
             </motion.div>
+            <p className="hero-identity">{identity.name}</p>
             <motion.p className="hero-role" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.12 }}>{t.role}</motion.p>
             <h1 id="hero-title">
               <span>{t.heroLead}</span>
@@ -330,6 +361,7 @@ export default function App() {
               <a className="button-primary" href="#research">{t.viewResearch}<ArrowDownRight size={18} /></a>
               <button className="button-secondary" onClick={() => openContact()}>{t.contactMe}<ArrowUpRight size={18} /></button>
             </motion.div>
+            <a className="hero-direct-contact" href={`mailto:${identity.email}`}><Mail size={15} />{identity.email}</a>
           </motion.div>
 
           <motion.div className="hero-visual" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 0.18 }}>
@@ -432,22 +464,7 @@ export default function App() {
 
         <section id="publications" className="content-section">
           <SectionHeading index="05" eyebrow={t.publicationsEyebrow} title={t.publicationsTitle} description={t.publicationsDescription} />
-          <div className="publication-list">
-            {publications.map((publication, index) => (
-              <Reveal key={publication.title} className="publication-row" delay={Math.min(index * 0.06, 0.2)}>
-                <div className="publication-row__year"><span>{publication.year}</span><i /></div>
-                <div className="publication-row__body">
-                  <p className="publication-row__venue">{publication.venue}</p>
-                  <h3>{publication.title}</h3>
-                  <p className="publication-row__authors">{publication.authors}</p>
-                  <p className="publication-row__summary"><strong>{t.abstract}.</strong> {publication.summary}</p>
-                </div>
-                <a href={publication.url} target="_blank" rel="noreferrer" aria-label={`${t.viewProfile}: ${publication.title}`}>
-                  <ExternalLink size={18} />
-                </a>
-              </Reveal>
-            ))}
-          </div>
+          <PublicationList publications={publications} lang={lang} />
         </section>
 
         <section id="contact" className="contact-section">
@@ -483,6 +500,7 @@ export default function App() {
       <footer className="site-footer">
         <a className="brand-mark" href="#top"><span>JV</span><i /></a>
         <p>© {new Date().getFullYear()} Jaroslav Venjarski · {t.footer}</p>
+        {isJaroHidden && <button type="button" className="restore-companion" onClick={() => setIsJaroHidden(false)}>{lang === 'sk' ? 'Zobudiť Jara' : 'Wake up Jaro'}</button>}
         <a href="#top">TOP <ArrowUpRight size={14} /></a>
       </footer>
 
@@ -503,6 +521,7 @@ export default function App() {
       </AnimatePresence>
 
       <ContactModal isOpen={isContactOpen} onClose={() => setIsContactOpen(false)} lang={lang} intent={contactIntent} />
+      {!isJaroHidden && !isContactOpen && !selectedProject && !isMenuOpen && <Suspense fallback={null}><JaroCompanion lang={lang} onContact={() => openContact()} onHide={() => setIsJaroHidden(true)} /></Suspense>}
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>[]{}';
 
-function useCompactViewport() {
+export function useCompactViewport() {
   const [isCompact, setIsCompact] = useState(() => (
     typeof window === 'undefined' || window.matchMedia('(max-width: 820px)').matches
   ));

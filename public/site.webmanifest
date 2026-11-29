@@ -1,0 +1,11 @@
+{
+  "name": "Jaroslav Venjarski",
+  "short_name": "JV",
+  "description": "Computer vision, research engineering and project collaboration.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#08101c",
+  "theme_color": "#08101c",
+  "icons": [{ "src": "./favicon-192.png", "sizes": "192x192", "type": "image/png" }]
+}

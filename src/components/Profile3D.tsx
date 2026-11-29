@@ -1,17 +1,19 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { ScanLine, Cpu, Network, Aperture } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Cpu, Network, Aperture } from 'lucide-react';
+import { useCompactViewport } from './MotionPrimitives';
 
 export default function Profile3D({ theme, lang }: { theme?: string, lang?: string }) {
+  const reducedMotion = useReducedMotion();
+  const isCompact = useCompactViewport();
   return (
-    <div className="w-full max-w-[280px] mx-auto aspect-[3/4] relative flex items-center justify-center group perspective-1000">
+    <div data-theme={theme} role="img" aria-label={lang === 'sk' ? 'Animované jadro počítačového videnia' : 'Animated computer vision core'} className="vision-core w-full max-w-[280px] mx-auto aspect-[3/4] relative flex items-center justify-center group perspective-1000">
       
       {/* Žiara na pozadí, ktorá reaguje na hover */}
       <div className="absolute inset-0 bg-gradient-to-tr from-cyan-500/20 to-purple-500/20 blur-3xl group-hover:from-cyan-500/40 group-hover:to-purple-500/40 transition-all duration-700 animate-pulse"></div>
       
       {/* Levitujúci hlavný kontajner */}
       <motion.div 
-        animate={{ y: [-8, 8, -8] }}
+        animate={reducedMotion || isCompact ? undefined : { y: [-8, 8, -8] }}
         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
         className="relative w-full h-full border border-cyan-500/30 group-hover:border-cyan-400/60 bg-black/40 backdrop-blur-md rounded-2xl overflow-hidden flex flex-col items-center justify-center shadow-[0_0_40px_rgba(6,182,212,0.15)] group-hover:shadow-[0_0_60px_rgba(6,182,212,0.3)] transition-all duration-500"
       >
@@ -57,7 +59,7 @@ export default function Profile3D({ theme, lang }: { theme?: string, lang?: stri
         <div className="absolute bottom-6 w-full px-6 flex justify-between items-end pointer-events-none">
            <div className="flex flex-col gap-1">
              <span className="text-cyan-400 font-mono text-[10px] tracking-[0.2em] font-bold">VISION_CORE_ONLINE</span>
-             <span className="text-purple-400/80 font-mono text-[8px] tracking-widest">AWAITING_SPATIAL_DATA</span>
+             <span className="text-purple-400/80 font-mono text-[12px] tracking-widest">VISION · SIGNALS · 3D</span>
            </div>
            <Cpu size={18} className="text-cyan-400/70" />
         </div>
