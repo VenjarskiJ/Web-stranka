@@ -13,6 +13,8 @@ The default canonical URL is `https://venjarskij.github.io/Web-stranka/`. The bu
 
 Google supports a separate site name at a domain/subdomain root, not a project subdirectory. Adding metadata at `/Web-stranka/` alone cannot guarantee replacement of the `github.io` site label. A project-level `robots.txt` also does not control the hostname root.
 
+The photo in About is the same image referenced by the profile's `primaryImageOfPage`, the person's `image`, and the social preview tags. The JV monogram is the separate site favicon. Google chooses whether to show a portrait and uses one favicon per hostname; neither appearance can be forced.
+
 To finish a domain migration: register/select the owner's domain, configure GitHub Pages and DNS, set `SITE_URL` to the new HTTPS root in the build environment, rebuild and deploy, and request indexing in Google Search Console. Add `public/CNAME` only after the domain and GitHub Pages settings are actually configured. Do not point canonical URLs to an unconfigured domain. An alternative for the Google site-name field is serving the portfolio directly at `https://venjarskij.github.io/`; that still retains `github.io` in the URL.
 
 ## Jaro

@@ -384,6 +384,13 @@ export default function App() {
           <SectionHeading index="01" eyebrow={t.aboutEyebrow} title={t.aboutTitle} description={t.aboutDescription} />
           <div className="about-grid">
             <Reveal className="about-copy">
+              <figure className="about-byline">
+                <img src={`./${identity.portrait.file}`} alt={identity.portrait.alt[lang]} width={identity.portrait.width} height={identity.portrait.height} loading="lazy" decoding="async" />
+                <figcaption>
+                  <strong>{identity.name}</strong>
+                  <span>{lang === 'sk' ? 'Počítačové videnie · FEI STU' : 'Computer vision · FEI STU'}</span>
+                </figcaption>
+              </figure>
               <p className="about-copy__lead">{t.aboutP1}</p>
               <p>{t.aboutP2}</p>
               <p>{t.aboutP3}</p>
