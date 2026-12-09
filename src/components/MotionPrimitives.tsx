@@ -3,6 +3,12 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>[]{}';
 
+export function NearViewport({children, placeholder}: {children: ReactNode; placeholder: ReactNode}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const nearby = useInView(ref, { once: true, margin: '360px 0px' });
+  return <div ref={ref}>{nearby ? children : placeholder}</div>;
+}
+
 export function useCompactViewport() {
   const [isCompact, setIsCompact] = useState(() => (
     typeof window === 'undefined' || window.matchMedia('(max-width: 820px)').matches
@@ -25,6 +31,7 @@ export function DecodeText({ text, className = '' }: { text: string; className?:
   const shouldReduceMotion = useReducedMotion();
   const isCompact = useCompactViewport();
   const skipDecode = shouldReduceMotion || isCompact;
+  const [replay,setReplay] = useState(0);
   const [rendered, setRendered] = useState(skipDecode ? text : text.replace(/[^\s]/g, '·'));
 
   useEffect(() => {
@@ -55,10 +62,10 @@ export function DecodeText({ text, className = '' }: { text: string; className?:
     }, 28);
 
     return () => window.clearInterval(timer);
-  }, [isInView, skipDecode, text]);
+  }, [isInView, skipDecode, text, replay]);
 
   return (
-    <span ref={ref} className={className} aria-label={text}>
+    <span ref={ref} className={className} aria-label={text} onPointerEnter={e=>{if(!skipDecode&&e.pointerType==='mouse')setReplay(v=>v+1)}}>
       <span aria-hidden="true">{rendered}</span>
     </span>
   );

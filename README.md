@@ -7,9 +7,15 @@ React/Vite portfolio with English and Slovak content, research publications, an 
 
 Install from `package-lock.json` with `npm ci`, then run `npm run dev`. Build with `npm run build`.
 
+## Spatial optics
+
+The hero is a procedural trefoil viewed as reflected light, depth samples and a reconstructed triangle mesh. Scroll or choose a mode; on a capable desktop drag the specimen to rotate it, or focus it and use the arrow keys. The flying probe shares its canvas. Lenis and GSAP enhance fine-pointer desktop navigation only; native anchors and keyboard navigation remain available.
+
+Touch, reduced-motion and constrained devices use three static illustrations generated from the same geometry (`node scripts/generate-optics.mjs`). The camera lab retains its sliders with an interactive plan view on these devices. The About portrait is still the original image, with an optional hover-only luminance-based parallax shader; it is not a reconstructed face. The shader does not change the image supplied to search engines.
+
 ## Search identity and a custom domain
 
-The default canonical URL is `https://venjarskij.github.io/Web-stranka/`. The build injects the title, description, WebSite/ProfilePage/Person JSON-LD, favicon links, initial readable HTML, sitemap, and robots file. Identity is centralized in `src/content/site.ts`.
+GitHub Pages builds use the deployed base URL reported by the Pages service for the canonical URL, portrait metadata and sitemap. This reads the existing hosting configuration; it does not set a domain or change DNS. Local builds without `SITE_URL` use `https://venjarskij.github.io/Web-stranka/`. Identity is centralized in `src/content/site.ts`.
 
 Google supports a separate site name at a domain/subdomain root, not a project subdirectory. Adding metadata at `/Web-stranka/` alone cannot guarantee replacement of the `github.io` site label. A project-level `robots.txt` also does not control the hostname root.
 

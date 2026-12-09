@@ -1,6 +1,5 @@
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Trail } from '@react-three/drei';
-import { useReducedMotion } from 'framer-motion';
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 
@@ -174,7 +173,7 @@ function ProbeBurst({ origin, born }: { origin: THREE.Vector3; born: number }) {
   </group>;
 }
 
-function DroneFlight({ destroyed, targetRef }: { destroyed: boolean; targetRef: RefObject<HTMLButtonElement | null> }) {
+export function DroneFlight({ destroyed, targetRef }: { destroyed: boolean; targetRef: RefObject<HTMLButtonElement | null> }) {
   const flight = useRef<THREE.Group>(null);
   const { viewport, camera, size, clock } = useThree();
   const flightStart = useRef(0);
@@ -227,45 +226,5 @@ function DroneFlight({ destroyed, targetRef }: { destroyed: boolean; targetRef: 
     </Trail>
     {impact && <ProbeBurst key={impact.born} {...impact} />}
     </>
-  );
-}
-
-export default function HeroDrone({ lang = 'en' }: { lang?: 'en' | 'sk' }) {
-  const shouldReduceMotion = useReducedMotion();
-  const [isCompact, setIsCompact] = useState(true);
-  const [destroyed, setDestroyed] = useState(false);
-  const targetRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!destroyed) return;
-    const timer = setTimeout(() => setDestroyed(false), 6000);
-    return () => clearTimeout(timer);
-  }, [destroyed]);
-
-  useEffect(() => {
-    const media = window.matchMedia('(max-width: 820px)');
-    const update = () => setIsCompact(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
-
-  if (shouldReduceMotion || isCompact) return null;
-
-  return (
-    <div className="hero-drone">
-      <Canvas
-        dpr={[0.7, 1.2]}
-        camera={{ position: [0, 0, 10], fov: 40, near: 0.1, far: 40 }}
-        gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
-      >
-        <ambientLight intensity={0.78} />
-        <directionalLight position={[4, 6, 7]} color="#b8f6ff" intensity={2.1} />
-        <directionalLight position={[-4, 2, 3]} color="#a985ff" intensity={1.35} />
-        <DroneFlight destroyed={destroyed} targetRef={targetRef} />
-      </Canvas>
-      <button ref={targetRef} type="button" className="hero-drone__target" disabled={destroyed} onClick={() => setDestroyed(true)} aria-label={lang === 'sk' ? 'Zostreliť lietajúcu sondu' : 'Zap the flying probe'}><span>{lang === 'sk' ? 'ZOSTRELIŤ' : 'CLICK TO ZAP'}</span></button>
-      <div className={`hero-drone__readout${destroyed ? ' is-disrupted' : ''}`} aria-hidden="true"><i />{destroyed ? 'SIGNAL LOST · REASSEMBLING' : 'AUTONOMOUS VISION PROBE'}</div>
-    </div>
   );
 }

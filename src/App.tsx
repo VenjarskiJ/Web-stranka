@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, motion, useScroll } from 'framer-motion';
 import {
   Activity,
   ArrowDownRight,
@@ -23,13 +23,14 @@ import {
 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import ContactModal from './components/ContactModal';
-import { DecodeText, Reveal, SectionHeading } from './components/MotionPrimitives';
+import { DecodeText, NearViewport, Reveal, SectionHeading } from './components/MotionPrimitives';
 import PublicationList from './components/PublicationList';
 import { identity } from './content/site';
 import { readPreference, savePreference } from './lib/preferences';
+import VisionInstrument from './components/spatial/VisionInstrument';
+import Portrait from './components/spatial/Portrait';
+import MotionSystem from './components/spatial/MotionSystem';
 
-const SignalBackground = lazy(() => import('./components/SignalBackground'));
-const HeroDrone = lazy(() => import('./components/HeroDrone'));
 const InteractiveCharts = lazy(() => import('./components/InteractiveCharts'));
 const ResearchPlayground = lazy(() => import('./components/ResearchPlayground'));
 const JaroCompanion = lazy(() => import('./components/JaroCompanion'));
@@ -233,15 +234,13 @@ export default function App() {
   const [contactIntent, setContactIntent] = useState<ContactIntent | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { scrollYProgress } = useScroll();
-  const heroY = useTransform(scrollYProgress, [0, 0.16], [0, 92]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.12], [1, 0.32]);
   const t = copy[lang];
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.style.colorScheme = theme;
     savePreference('theme', theme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#030609' : '#f1f7fb');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#050508' : '#f1f7fb');
   }, [theme]);
 
   useEffect(() => {
@@ -297,7 +296,8 @@ export default function App() {
   return (
     <div className="site-shell">
       <a className="skip-link" href="#main-content">{lang === 'sk' ? 'Prejsť na obsah' : 'Skip to content'}</a>
-      <Suspense fallback={null}><SignalBackground /></Suspense>
+      <div className="optical-atmosphere" aria-hidden="true"/>
+      <MotionSystem blocked={isContactOpen || !!selectedProject || isMenuOpen} lang={lang}/>
       <motion.div className="scroll-progress" style={{ scaleX: scrollYProgress }} />
 
       <nav className="top-nav" aria-label="Primary navigation">
@@ -340,9 +340,9 @@ export default function App() {
 
       <main id="top" className="site-content">
         <div id="main-content" tabIndex={-1} />
+        <div className="vision-sequence">
         <section className="hero-section" aria-labelledby="hero-title">
-          <Suspense fallback={null}><HeroDrone lang={lang} /></Suspense>
-          <motion.div className="hero-copy" style={{ y: heroY, opacity: heroOpacity }}>
+          <div className="hero-copy">
             <motion.div className="availability-pill" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
               <span className="availability-pill__pulse" />{t.status}
             </motion.div>
@@ -361,7 +361,8 @@ export default function App() {
               <button className="button-secondary" onClick={() => openContact()}>{t.contactMe}<ArrowUpRight size={18} /></button>
             </motion.div>
             <a className="hero-direct-contact" href={`mailto:${identity.email}`}><Mail size={15} />{identity.email}</a>
-          </motion.div>
+          </div>
+          <VisionInstrument lang={lang} theme={theme}/>
 
           {!isJaroHidden && <div className="hero-companion-host" />}
 
@@ -375,6 +376,7 @@ export default function App() {
 
           <a className="scroll-cue" href="#about"><ChevronDown size={16} /><span>{t.scroll}</span></a>
         </section>
+        </div>
 
         <div className="signal-rail" aria-hidden="true">
           <span>NERF</span><i /><span>3DGS</span><i /><span>NVS</span><i /><span>DEPTH</span><i /><span>Q-NCC</span><i /><span>CUDA</span>
@@ -385,7 +387,7 @@ export default function App() {
           <div className="about-grid">
             <Reveal className="about-copy">
               <figure className="about-byline">
-                <img src={`./${identity.portrait.file}`} alt={identity.portrait.alt[lang]} width={identity.portrait.width} height={identity.portrait.height} loading="lazy" decoding="async" />
+                <Portrait lang={lang}/>
                 <figcaption>
                   <strong>{identity.name}</strong>
                   <span>{lang === 'sk' ? 'Počítačové videnie · FEI STU' : 'Computer vision · FEI STU'}</span>
@@ -424,9 +426,11 @@ export default function App() {
           </div>
           <Reveal className="interactive-module" delay={0.1}>
             <div className="interactive-module__label"><Cpu size={16} /><span>{t.interactiveLabel}</span><i /></div>
-            <Suspense fallback={<div className="data-console-skeleton" aria-label="Loading interactive research data"><i /><i /><i /></div>}>
-              <InteractiveCharts lang={lang} />
-            </Suspense>
+            <NearViewport placeholder={<div className="data-console-skeleton" aria-hidden="true"/>}>
+              <Suspense fallback={<div className="data-console-skeleton" aria-label="Loading interactive research data"><i /><i /><i /></div>}>
+                <InteractiveCharts lang={lang} />
+              </Suspense>
+            </NearViewport>
           </Reveal>
         </section>
 
@@ -437,7 +441,7 @@ export default function App() {
               const Icon = project.icon;
               return (
                 <Reveal key={project.index} delay={index * 0.07}>
-                  <button className={`project-card cyber-panel accent-${project.accent}`} onClick={() => setSelectedProject(project)}>
+                  <button data-cursor="explore" className={`project-card cyber-panel accent-${project.accent}`} onClick={() => setSelectedProject(project)}>
                     <div className="project-card__top"><span>{project.index} / 04</span><Icon size={25} /></div>
                     <div className="project-card__metric"><strong>{project.metric}</strong><span>{project.metricLabel}</span></div>
                     <h3>{project.title}</h3>
