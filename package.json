@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build && node scripts/stage-sites.mjs",
+    "build": "node scripts/check-studio.mjs && vite build && node scripts/stage-sites.mjs && node scripts/check-studio.mjs dist",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit"

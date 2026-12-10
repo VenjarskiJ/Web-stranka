@@ -48,7 +48,7 @@ export function startScroll(root: HTMLElement) {
         x: 10,
         ease: 'none',
         scrollTrigger: {
-          trigger: '.vision-sequence',
+          trigger: '.studio-sequence',
           start: 'top top',
           end: 'bottom 72%',
           scrub: true,

@@ -7,11 +7,13 @@ React/Vite portfolio with English and Slovak content, research publications, an 
 
 Install from `package-lock.json` with `npm ci`, then run `npm run dev`. Build with `npm run build`.
 
-## Spatial optics
+## Signal Room — interactive edition
 
-The hero is a procedural trefoil viewed as reflected light, depth samples and a reconstructed triangle mesh. Scroll or choose a mode; on a capable desktop drag the specimen to rotate it, or focus it and use the arrow keys. The flying probe shares its canvas. Lenis and GSAP enhance fine-pointer desktop navigation only; native anchors and keyboard navigation remain available.
+The hero is a locally lit, textured BoomBox and a miniature Ingenuity helicopter. On desktop, drag the radio stage or use the arrow keys to orbit; scrolling changes the camera path. A single WebGL canvas runs a GPU particle field and a Three.js composer (bloom, velocity-sensitive chromatic/lens effects and a beat-driven wave). Enter the playground to perform on four synthesizer pads (1–4) and fly with WASD/arrows or tap a beacon for autopilot. Three captures unlock the colour remix; Escape returns to the exhibition. Sound starts muted and needs a user gesture.
 
-Touch, reduced-motion and constrained devices use three static illustrations generated from the same geometry (`node scripts/generate-optics.mjs`). The camera lab retains its sliders with an interactive plan view on these devices. The About portrait is still the original image, with an optional hover-only luminance-based parallax shader; it is not a reconstructed face. The shader does not change the image supplied to search engines.
+Touch, reduced-motion and constrained devices start with a local studio render. The flight and beat controls remain playable without WebGL. The 3D edition is optional; rendering pauses offscreen and in hidden tabs. Credits, source links and usage terms live in `public/models/credits.html`. The geometry in BoomBox is unmodified; to reproduce the lightweight texture pack, run `python scripts/pack-radio.py ORIGINAL.glb public/models/boombox.glb` with Pillow. Build validates GLB, HDR and preview assets before and after bundling.
+
+The camera lab retains its controls, and the About portrait is the original image with optional hover-only luminance parallax, not a reconstruction. The shader does not change the image supplied to search engines.
 
 ## Search identity and a custom domain
 
@@ -30,5 +32,3 @@ To finish a domain migration: register/select the owner's domain, configure GitH
 The companion greets, occasionally walks on desktop, looks toward nearby pointer movement and opens the contact options. On mobile it sits below the hero text instead of covering page buttons. Reduced-motion preferences stop sprite animation; background tabs and off-screen sprites pause it. Visitors can hide it and restore it from the footer. The former placeholder portrait card has been removed.
 
 The optional `scripts/prepare-web-assets.py` reproduces favicon PNGs and the optimized atlas from a downloaded source at `.codex-tools/jaro-spritesheet.png`, using Pillow. Generated production assets are checked in, so Python and Pets access are not needed for normal builds.
-
-On desktop, the flying probe can be clicked or focused and activated with Enter. A brief light burst, shockwave and 48 fragments replace the probe; it returns after a six-second cooldown. The actual hit target follows the rendered projection and does not intercept the rest of the page. The effect is disabled on mobile and with reduced motion.

@@ -27,7 +27,7 @@ import { DecodeText, NearViewport, Reveal, SectionHeading } from './components/M
 import PublicationList from './components/PublicationList';
 import { identity } from './content/site';
 import { readPreference, savePreference } from './lib/preferences';
-import VisionInstrument from './components/spatial/VisionInstrument';
+import SignalRoom from './components/studio/SignalRoom';
 import Portrait from './components/spatial/Portrait';
 import MotionSystem from './components/spatial/MotionSystem';
 
@@ -340,8 +340,9 @@ export default function App() {
 
       <main id="top" className="site-content">
         <div id="main-content" tabIndex={-1} />
-        <div className="vision-sequence">
-        <section className="hero-section" aria-labelledby="hero-title">
+        <div className="studio-sequence">
+        <section className="studio-cover" aria-labelledby="hero-title">
+          <div className="cover-imprint"><span><i/> JV / STUDIO</span><span>{lang === 'sk' ? 'Bratislava · Optika a zvuk' : 'Bratislava · Optics & sound'}</span><span>VOL. 01 — STEREO</span></div>
           <div className="hero-copy">
             <motion.div className="availability-pill" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
               <span className="availability-pill__pulse" />{t.status}
@@ -362,7 +363,7 @@ export default function App() {
             </motion.div>
             <a className="hero-direct-contact" href={`mailto:${identity.email}`}><Mail size={15} />{identity.email}</a>
           </div>
-          <VisionInstrument lang={lang} theme={theme}/>
+          <SignalRoom lang={lang} theme={theme} blocked={isContactOpen || !!selectedProject || isMenuOpen}/>
 
           {!isJaroHidden && <div className="hero-companion-host" />}
 
@@ -505,6 +506,7 @@ export default function App() {
       <footer className="site-footer">
         <a className="brand-mark" href="#top"><span>JV</span><i /></a>
         <p>© {new Date().getFullYear()} Jaroslav Venjarski · {t.footer}</p>
+        <a className="asset-credits" href="./models/credits.html">{lang === 'sk' ? 'Zdroje 3D scény' : 'Scene credits'} ↗</a>
         {isJaroHidden && <button type="button" className="restore-companion" onClick={() => setIsJaroHidden(false)}>{lang === 'sk' ? 'Zobudiť Jara' : 'Wake up Jaro'}</button>}
         <a href="#top">TOP <ArrowUpRight size={14} /></a>
       </footer>
