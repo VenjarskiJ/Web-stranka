@@ -1,3 +1,6 @@
+import {Exposure} from './components/Exposure';
+import {Workbench} from './components/Experiments';
+import {useRef} from 'react';
 import { AnimatePresence, motion, useScroll } from 'framer-motion';
 import {
   Activity,
@@ -214,27 +217,28 @@ const projects: Record<Language, Project[]> = {
   ],
 };
 
-const publications = [
-  { year: '2026', title: 'KRAFT: Keypoint Robust and Adaptive Feature Tracking', authors: 'Jaroslav Venjarski, Gregor Rozinaj, Ivan Minárik, Šimon Tibenský', venue: 'IEEE Access · Vol. 14', summary: 'An efficient feature-matching method for small-baseline stereo that combines adaptive gradient thresholds with Q-NCC and reaches 98.9% precision on human-centric datasets.', url: 'https://doi.org/10.1109/ACCESS.2025.3649147' },
-  { year: '2025', title: 'Novel View Synthesis using Landmark-based Warping', authors: 'Jaroslav Venjarski, Richard Filák, Vivek Dwivedi, Stanislav Šidla, Gregor Rozinaj', venue: 'ELMAR · Zadar, Croatia', summary: 'A lightweight real-time method for synthesizing a seamless middle facial view using extended face landmarks, Delaunay triangulation, and affine warping.', url: 'https://doi.org/10.1109/ELMAR66948.2025.11194026' },
-  { year: '2024', title: 'Keypoint-Based Foreground-Background Image Segmentation', authors: 'Jaroslav Venjarski, Ľuboš Likó, Šimon Tibenský, Marek Vančo, Gregor Rozinaj', venue: 'ELMAR · Zadar, Croatia', summary: 'A practical segmentation method that combines keypoints and contours for precise foreground extraction in shifted stereo imagery.', url: 'https://doi.org/10.1109/ELMAR62909.2024.10694427' },
-  { year: '2023', title: 'Analyzing Classical and LDI Depth-Aware Image Stitching for Enhanced Virtual View Representation', authors: 'Jaroslav Venjarski, Šimon Tibenský, Gregor Rozinaj', venue: 'IWSSIP · 30th International Conference', summary: 'A comparative analysis showing how Layered Depth Images reduce artifacts and geometric distortion compared with classical stitching.', url: 'https://doi.org/10.1109/IWSSIP58668.2023.10180242' },
-  { year: '2022', title: 'Automatic image stitching for stereo spherical image', authors: 'Jaroslav Venjarski, Vivek Dwivedi, Gregor Rozinaj', venue: 'ELMAR · Zadar, Croatia', summary: 'An investigation of automated local-feature stitching and the depth-related limitations of traditional 2D methods in close-range 3D scenes.', url: 'https://doi.org/10.1109/ELMAR55880.2022.9899821' },
-];
+import { publications } from './content/papers';
 
-const navIds = ['about', 'skills', 'research', 'lab', 'publications', 'contact'] as const;
+const navIds = ['research', 'about', 'skills', 'lab', 'publications', 'contact'] as const;
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(() => readPreference('theme', ['dark', 'light'], 'dark'));
-  const [lang, setLang] = useState<Language>(() => readPreference('lang', ['en', 'sk'], 'en'));
+  const [lang, setLang] = useState<Language>(() => location.pathname.endsWith('/sk.html')?'sk':readPreference('lang', ['en', 'sk'], 'en'));
   const [isJaroHidden, setIsJaroHidden] = useState(() => readPreference('companion', ['shown', 'hidden'], 'shown') === 'hidden');
-  const [activeSection, setActiveSection] = useState<(typeof navIds)[number]>('about');
+  const [activeSection, setActiveSection] = useState<(typeof navIds)[number] | null>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [contactIntent, setContactIntent] = useState<ContactIntent | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { scrollYProgress } = useScroll();
   const t = copy[lang];
+  const flightPanel=useRef<HTMLDialogElement>(null);
+  const [game,setGame]=useState(location.search.includes('studio')||location.hash==='#signal-room');
+  useEffect(()=>{
+    const jump=()=>{const id=location.hash.slice(1);if(id==='signal-room')setGame(true);if(id)requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView())};
+    if(!location.hash&&location.search.includes('studio')) location.hash='signal-room';
+    jump();window.addEventListener('hashchange',jump);return()=>window.removeEventListener('hashchange',jump);
+  },[]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -276,7 +280,7 @@ export default function App() {
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
         if (visible) setActiveSection(visible.target.id as (typeof navIds)[number]);
       },
-      { rootMargin: '-22% 0px -60%', threshold: [0.08, 0.3, 0.6] },
+      { rootMargin: '-105px 0px -35% 0px', threshold: [0, 0.1, 0.3] },
     );
 
     navIds.forEach((id) => {
@@ -314,6 +318,8 @@ export default function App() {
         </div>
 
         <div className="nav-actions">
+          <a className="mobile-papers" href="#publications">{lang==='sk'?'Publikácie':'Papers'}</a>
+          <a className="mobile-papers" href="#contact" aria-label={lang==='sk'?'Kontakt':'Contact'}><Mail size={17}/></a>
           <button onClick={toggleLanguage} className="utility-button" aria-label={lang === 'en' ? 'Switch to Slovak' : 'Prepnúť do angličtiny'}>
             <Globe2 size={16} />
             <span>{lang.toUpperCase()}</span>
@@ -340,51 +346,16 @@ export default function App() {
 
       <main id="top" className="site-content">
         <div id="main-content" tabIndex={-1} />
-        <div className="studio-sequence">
-        <section className="studio-cover" aria-labelledby="hero-title">
-          <div className="cover-imprint"><span><i/> JV / STUDIO</span><span>{lang === 'sk' ? 'Bratislava · Optika a zvuk' : 'Bratislava · Optics & sound'}</span><span>VOL. 01 — STEREO</span></div>
-          <div className="hero-copy">
-            <motion.div className="availability-pill" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
-              <span className="availability-pill__pulse" />{t.status}
-            </motion.div>
-            <p className="hero-identity">{identity.name}</p>
-            <motion.p className="hero-role" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.12 }}>{t.role}</motion.p>
-            <h1 id="hero-title">
-              <span>{t.heroLead}</span>
-              <span className="hero-gradient"><DecodeText text={t.heroAccent} /></span>
-              <span>{t.heroTail}</span>
-            </h1>
-            <motion.p className="hero-description" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38, duration: 0.7 }}>
-              {t.heroDescription}
-            </motion.p>
-            <motion.div className="hero-actions" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.52 }}>
-              <a className="button-primary" href="#research">{t.viewResearch}<ArrowDownRight size={18} /></a>
-              <button className="button-secondary" onClick={() => openContact()}>{t.contactMe}<ArrowUpRight size={18} /></button>
-            </motion.div>
-            <a className="hero-direct-contact" href={`mailto:${identity.email}`}><Mail size={15} />{identity.email}</a>
-          </div>
-          <SignalRoom lang={lang} theme={theme} blocked={isContactOpen || !!selectedProject || isMenuOpen}/>
-
-          {!isJaroHidden && <div className="hero-companion-host" />}
-
-          <div className="hero-metrics">
-            {t.heroMetrics.map((metric, index) => (
-              <motion.div key={metric.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 + index * 0.1 }}>
-                <strong>{metric.value}</strong><span>{metric.label}</span>
-              </motion.div>
-            ))}
-          </div>
-
-          <a className="scroll-cue" href="#about"><ChevronDown size={16} /><span>{t.scroll}</span></a>
+        <Exposure sk={lang==='sk'} contact={()=>openContact()}/>
+        {!isJaroHidden && <div className="hero-companion-host" />}
+        <div className="quick-links"><a href="#research">{lang==='sk'?'Výskum':'Selected work'} ↓</a><a href="#publications">{lang==='sk'?'Publikácie':'Publications'} ↗</a><a href="#experiences">{lang==='sk'?'Experimenty':'Playground'} ↗</a><a href="#contact">{lang==='sk'?'Kontakt':'Contact'} ↗</a></div>
+        <section id="research" className="content-section">
+          <SectionHeading index="01" eyebrow={lang==='sk'?'Interaktívne ukážky':'Interactive studies'} title={lang==='sk'?'Čo vidia kamery?':'What do cameras see?'} description={lang==='sk'?'Vyskúšaj si princíp a otvor si výskum, ktorý za ním stojí.':'Try each idea, then read the research behind it.'}/>
+          <Workbench sk={lang==='sk'}/>
+          <button className="teaching-link" onClick={()=>setSelectedProject(projects[lang][3])}>{projects[lang][3].title} ↗</button>
         </section>
-        </div>
-
-        <div className="signal-rail" aria-hidden="true">
-          <span>NERF</span><i /><span>3DGS</span><i /><span>NVS</span><i /><span>DEPTH</span><i /><span>Q-NCC</span><i /><span>CUDA</span>
-        </div>
-
         <section id="about" className="content-section">
-          <SectionHeading index="01" eyebrow={t.aboutEyebrow} title={t.aboutTitle} description={t.aboutDescription} />
+          <SectionHeading index="02" eyebrow={t.aboutEyebrow} title={t.aboutTitle} description={t.aboutDescription} />
           <div className="about-grid">
             <Reveal className="about-copy">
               <figure className="about-byline">
@@ -411,7 +382,7 @@ export default function App() {
         </section>
 
         <section id="skills" className="content-section">
-          <SectionHeading index="02" eyebrow={t.skillsEyebrow} title={t.skillsTitle} description={t.skillsDescription} />
+          <SectionHeading index="03" eyebrow={t.skillsEyebrow} title={t.skillsTitle} description={t.skillsDescription} />
           <div className="expertise-grid">
             {expertise[lang].map((area, index) => {
               const Icon = area.icon;
@@ -435,26 +406,6 @@ export default function App() {
           </Reveal>
         </section>
 
-        <section id="research" className="content-section">
-          <SectionHeading index="03" eyebrow={t.researchEyebrow} title={t.researchTitle} description={t.researchDescription} />
-          <div className="projects-grid">
-            {projects[lang].map((project, index) => {
-              const Icon = project.icon;
-              return (
-                <Reveal key={project.index} delay={index * 0.07}>
-                  <button data-cursor="explore" className={`project-card cyber-panel accent-${project.accent}`} onClick={() => setSelectedProject(project)}>
-                    <div className="project-card__top"><span>{project.index} / 04</span><Icon size={25} /></div>
-                    <div className="project-card__metric"><strong>{project.metric}</strong><span>{project.metricLabel}</span></div>
-                    <h3>{project.title}</h3>
-                    <p>{project.description}</p>
-                    <div className="project-card__footer"><span>{t.inspect}</span><ArrowUpRight size={17} /></div>
-                  </button>
-                </Reveal>
-              );
-            })}
-          </div>
-        </section>
-
         <section id="lab" className="content-section lab-section">
           <SectionHeading index="04" eyebrow={t.labEyebrow} title={t.labTitle} description={t.labDescription} />
           <Reveal>
@@ -468,6 +419,15 @@ export default function App() {
           </Reveal>
         </section>
 
+        <section id="experiences" className="content-section">
+          <SectionHeading index="+" eyebrow={lang==='sk'?'Herná zóna':'Playground'} title={lang==='sk'?'Dva malé experimenty.':'Two playable experiments.'} description={lang==='sk'?'Otestuj perspektívu alebo si zahraj so zvukom.':'Find a hidden image with a flying camera, or make music with a helicopter.'}/>
+          <div className="bonus">
+           <button onClick={async()=>{const {flight}=await import('./atlas/flight');await flight(flightPanel.current!,lang==='sk')}}><img loading="lazy" src="./cover.svg" alt=""/><strong>The Missing View ↗</strong><span>{lang==='sk'?'Nájdi volavku nad Dunajom a odfoť ju.':'Line up the sculpture over the Danube to photograph a heron.'}</span></button>
+           <button onClick={()=>{setGame(true);requestAnimationFrame(()=>document.getElementById('signal-room')?.scrollIntoView({block:'center'}))}}><img loading="lazy" src="./models/poster.jpg" alt=""/><strong>Signal Room ↗</strong><span>{lang==='sk'?'Ovládaj helikoptéru a vytvor rytmus.':'Pilot a helicopter and play a four-part synthesizer.'}</span></button>
+          </div>
+          <div className="atlas flight-host"><dialog ref={flightPanel} id="flight"/></div>
+          {game&&<SignalRoom lang={lang} theme={theme} blocked={isContactOpen || !!selectedProject || isMenuOpen}/>}
+        </section>
         <section id="publications" className="content-section">
           <SectionHeading index="05" eyebrow={t.publicationsEyebrow} title={t.publicationsTitle} description={t.publicationsDescription} />
           <PublicationList publications={publications} lang={lang} />

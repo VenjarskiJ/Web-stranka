@@ -39,7 +39,7 @@ export default function PublicationList({ publications, lang }: { publications: 
           <p className="publication-row__summary">{sk ? slovakSummaries[publication.year] ?? publication.summary : publication.summary}</p>
           <div className="publication-actions">
             <a href={publication.url} target="_blank" rel="noreferrer"><ExternalLink size={15} />{sk ? 'Otvoriť publikáciu' : 'Read paper'}</a>
-            <button type="button" onClick={() => copyCitation(publication)}>{copied === publication.url ? <Check size={15} /> : <Copy size={15} />}{copied === publication.url ? sk ? 'Skopírované' : 'Copied' : sk ? 'Kopírovať citáciu' : 'Copy citation'}</button>
+            {publication.year==='2026' && <a href="https://www.researchgate.net/publication/399171851_KRAFT_Keypoint_Robust_and_Adaptive_Feature_Tracking">{sk?'Plný text':'Full text'} ↗</a>}<button type="button" onClick={() => copyCitation(publication)}>{copied === publication.url ? <Check size={15} /> : <Copy size={15} />}{copied === publication.url ? sk ? 'Skopírované' : 'Copied' : sk ? 'Kopírovať citáciu' : 'Copy citation'}</button>
           </div>
         </div>
       </Reveal>)}

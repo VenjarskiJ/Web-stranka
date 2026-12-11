@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { AudioLines, Volume2, VolumeX, Crosshair, MoveUpRight } from 'lucide-react';
 import SceneBoundary from '../spatial/SceneBoundary';
-import { clamp, useRichMotion } from '../spatial/runtime';
+import { clamp, supportsWebGL, useRichMotion } from '../spatial/runtime';
 import StudioSound from './StudioSound';
 import { beacons, initialSignal, padColors } from './signal';
 const Film=lazy(()=>import('./StageCanvas'));
@@ -21,7 +21,8 @@ export default function SignalRoom({lang,theme,blocked}:{lang:'en'|'sk';theme:'l
   const [near,setNear]=useState(false),[awake,setAwake]=useState(false),[inView,setInView]=useState(true),[tab,setTab]=useState(!document.hidden);
   const [hit,setHit]=useState<{i:number;n:number}|null>(null);
   const ok=useCallback(()=>setReady(true),[]),noGL=useCallback(()=>{setFailed(true);setReady(false);},[]);
-  const wantFilm=(rich||manual)&&awake&&!failed;
+  const wantFilm=(rich||manual)&&awake&&!failed&&supportsWebGL();
+  useEffect(()=>{if(awake && (manual||rich) && !supportsWebGL())noGL()},[awake,manual,rich,noGL]);
   const active=(game||inView)&&tab&&!blocked;
   const note=useCallback((i:number)=>{const s=live.current;s.pulse=1;s.age=0;s.voice=i;audio.current?.note(i);setHit(old=>({i,n:(old?.n??0)+1}));},[]);
   useEffect(()=>{

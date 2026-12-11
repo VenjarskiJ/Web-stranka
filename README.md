@@ -7,6 +7,12 @@ React/Vite portfolio with English and Slovak content, research publications, an 
 
 Install from `package-lock.json` with `npm ci`, then run `npm run dev`. Build with `npm run build`.
 
+## The Missing View
+
+The homepage is an interactive bilingual React portfolio with a canvas portrait, three hands-on research studies and two optional playgrounds. The Vite SEO plugin generates a static HTML edition for non-scripted visits. Each work has its own HTML entry. The optical sculpture uses inverse pinhole projection across multiple depth planes; the camera, landscape and glider are rendered with Canvas 2D and SVG, without a WebGL requirement. The camera moves through a bounded corridor rather than an unrestricted 3D city. The boatyard is synthetic, not an algorithm benchmark. The KRAFT comparison is a manually aligned crop, and the multiview study uses recorded video, not synthesized images.
+
+Run `node scripts/atlas-test.cjs` after building, with Playwright available and Chrome installed. Local screenshots are saved under `.codex-tools/atlas`. The previous React experience remains accessible at `?studio`.
+
 ## Signal Room — interactive edition
 
 The hero is a locally lit, textured BoomBox and a miniature Ingenuity helicopter. On desktop, drag the radio stage or use the arrow keys to orbit; scrolling changes the camera path. A single WebGL canvas runs a GPU particle field and a Three.js composer (bloom, velocity-sensitive chromatic/lens effects and a beat-driven wave). Enter the playground to perform on four synthesizer pads (1–4) and fly with WASD/arrows or tap a beacon for autopilot. Three captures unlock the colour remix; Escape returns to the exhibition. Sound starts muted and needs a user gesture.

@@ -1,5 +1,18 @@
 import { useEffect, useState } from 'react';
 
+let webGL: boolean | undefined;
+export function supportsWebGL() {
+  if (webGL !== undefined) return webGL;
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    webGL = Boolean(gl);
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch {
+    webGL = false;
+  }
+  return webGL;
+}
+
 export type VisionInput = {
   progress: number;
   x: number;

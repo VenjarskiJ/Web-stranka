@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Camera, CheckCircle2, RefreshCw, Sparkles } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRichMotion } from './spatial/runtime';
+import { supportsWebGL, useRichMotion } from './spatial/runtime';
 import SceneBoundary from './spatial/SceneBoundary';
 const LabCanvas = lazy(() => import('./spatial/LabCanvas'));
 
@@ -94,7 +94,7 @@ export default function ResearchPlayground({ lang, theme, onContact }: { lang: L
     <div className={`research-playground research-playground--${theme} cyber-panel`}>
       <div ref={visualRef} className="research-playground__visual">
         <div className="research-playground__hud"><span>NEURAL FIELD / LIVE</span><span>{String(score).padStart(3, '0')}% RESOLVED</span></div>
-        {rich && isVisualActive && !unavailable ? <SceneBoundary onFail={onLoss}><Suspense fallback={<RigDiagram angles={angles}/>}>
+        {rich && isVisualActive && !unavailable && supportsWebGL() ? <SceneBoundary onFail={onLoss}><Suspense fallback={<RigDiagram angles={angles}/>}>
           <LabCanvas angles={angles} quality={quality} theme={theme} reducedMotion={false} onLoss={onLoss}/>
         </Suspense></SceneBoundary> : <RigDiagram angles={angles}/>}
         <div className="research-playground__reticle" aria-hidden="true"><i /><i /></div>
