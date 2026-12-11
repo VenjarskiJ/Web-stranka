@@ -4,6 +4,7 @@ import { publications, works } from "../content/papers";
 import { identity } from "../content/site";
 
 export function Experiment({ index, sk }: { index: number; sk: boolean }) {
+  const [aligned, setAligned] = useState(false);
   const [point, setPoint] = useState(0),
     [pos, setPos] = useState(50);
   const t = (a: string, b: string) => (sk ? b : a);
@@ -134,6 +135,15 @@ export function Experiment({ index, sk }: { index: number; sk: boolean }) {
     );
   return (
     <figure className="demo-frame">
+      <button
+        className="seam-button"
+        aria-pressed={aligned}
+        onClick={() => setAligned(!aligned)}
+      >
+        {aligned
+          ? t("After · show original seam", "Po · ukázať pôvodný šev")
+          : t("Before · align the railing", "Pred · zarovnať zábradlie")}
+      </button>
       <div className="seam-plate">
         {[0, 1].map((n) => (
           <div
@@ -142,7 +152,10 @@ export function Experiment({ index, sk }: { index: number; sk: boolean }) {
           >
             <img src="./danube.svg" loading="lazy" alt="Bratislava" />
             <svg viewBox="0 0 600 400">
-              <g transform={"translate(" + n * 48 + " 0)"} fill="#142229">
+              <g
+                transform={"translate(" + n * (aligned ? 0 : 48) + " 0)"}
+                fill="#142229"
+              >
                 <path d="M-60 178L650 296V319L-60 201Z" />
                 {[-40, 65, 170, 275, 380, 485, 590].map((a) => (
                   <path
@@ -176,10 +189,15 @@ export function Experiment({ index, sk }: { index: number; sk: boolean }) {
         />
       </label>
       <figcaption>
-        {t(
-          "Illustration: the far bank lines up, but the foreground railing breaks.",
-          "Ilustrácia: vzdialený breh sedí, no zábradlie sa na šve láme.",
-        )}
+        {aligned
+          ? t(
+              "Illustration: foreground aligned independently of the bank.",
+              "Ilustrácia: popredie zarovnané nezávisle od brehu.",
+            )
+          : t(
+              "Illustration: the far bank lines up, but the foreground railing breaks.",
+              "Ilustrácia: vzdialený breh sedí, no zábradlie sa na šve láme.",
+            )}
       </figcaption>
     </figure>
   );

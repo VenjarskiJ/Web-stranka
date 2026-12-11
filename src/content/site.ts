@@ -1,7 +1,7 @@
 export const identity = {
   name: 'Jaroslav Venjarski',
   email: 'jaroslav.venjarski@stuba.sk',
-  url: 'https://venjarskij.github.io/Web-stranka/',
+  url: 'https://jaroslavvenjarski.com/',
   portrait: {
     file: 'jaroslav-venjarski-portrait.png',
     width: 550,

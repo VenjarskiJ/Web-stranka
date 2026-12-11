@@ -275,7 +275,7 @@ body:has(#flight[open]) {
   min-height: 205px;
   background:
     linear-gradient(#0e262b96, #0e2429cc),
-    url("/danube.svg") center 60% / cover;
+    var(--danube-scene,none) center 60% / cover;
   margin: 18px 0;
   touch-action: pan-y;
 }

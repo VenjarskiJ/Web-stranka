@@ -20,33 +20,48 @@ export function seoPlugin(configuredUrl: string = identity.url): Plugin {
   const url = siteUrl.href;
   const absolute = (file: string) => new URL(file, url).href;
   function edition(html: string, key: string) {
-    const item = works.find((w) => w.id + ".html" === key);
-    const title = item
-      ? item.title + " · " + identity.name
-      : "Jaroslav Venjarski · Počítačové videnie";
-    const body = item
-      ? '<div class="atlas"><header class="mast"><a href="./#research">← Jaroslav Venjarski</a><a href="./#publications">Publications</a><a href="./#contact">Contact</a></header><main>' +
-        page().match(
-          new RegExp('<article id="' + item.id + '"[\\s\\S]*?</article>'),
-        )![0] +
-        "<section><h2>" +
-        publications[item.paper].title +
-        "</h2><p>" +
-        publications[item.paper].authors +
-        '</p><a href="' +
-        publications[item.paper].url +
-        '">Read paper · DOI ↗</a></section></main></div>'
-      : page(true);
+    const { path, sk } = resolvePage(key);
+    const { body, title, description } = render(path, sk);
+    const base =
+      key === "404.html"
+        ? siteUrl.pathname
+        : "../".repeat(key.split("/").length - 1) || "./";
+    const canonical = absolute(route(path, sk));
+    const pageGraph = structuredClone(graph);
+    Object.assign(pageGraph["@graph"][1], {
+      "@id": canonical + "#profile",
+      url: canonical,
+      name: title,
+      description,
+      "@type": path === "" || path === "about" ? "ProfilePage" : "WebPage",
+    });
     return html
       .replace(
         /<div id="root">[\s\S]*?<\/div>\s*<\/body>/,
-        '<div id="root">' + body + "</div></body>",
+        () => '<div id="root">' + body + "</div></body>",
       )
+      .replace('<base href="./">', '<base href="' + base + '">')
       .replaceAll(escapeHtml(identity.title), escapeHtml(title))
-      .replaceAll('"' + url + '"', '"' + absolute(key) + '"')
+      .replaceAll(escapeHtml(identity.description), escapeHtml(description))
+      .replaceAll('"' + url + '"', '"' + canonical + '"')
       .replace(
-        '<html lang="en">',
-        item ? '<html lang="en">' : '<html lang="sk">',
+        /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+        () =>
+          '<script type="application/ld+json">' +
+          JSON.stringify(pageGraph).replace(/</g, "\\u003c") +
+          "</script>",
+      )
+      .replace('<html lang="en">', sk ? '<html lang="sk">' : '<html lang="en">')
+      .replace('content="en_GB"', sk ? 'content="sk_SK"' : 'content="en_GB"')
+      .replace(
+        'locale:alternate" content="sk_SK"',
+        sk
+          ? 'locale:alternate" content="en_GB"'
+          : 'locale:alternate" content="sk_SK"',
+      )
+      .replace(
+        "index,follow,",
+        path === "404" ? "noindex,follow," : "index,follow,",
       );
   }
   const portrait = identity.portrait;
@@ -139,20 +154,55 @@ export function seoPlugin(configuredUrl: string = identity.url): Plugin {
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./site.webmanifest" />
     <script type="application/ld+json">${JSON.stringify(graph).replace(/</g, "\\u003c")}</script>`;
-      const fallback = page();
+      const fallback = render("", false).body;
       return html
+        .replace("<!-- cinema:base -->", '<base href="./">')
         .replace("<!-- portfolio:seo -->", head)
         .replace("<!-- portfolio:initial -->", fallback);
     },
+    configurePreviewServer(server) {
+      // Match the static host on direct, extensionless URLs and deep misses.
+      server.middlewares.use((req, res, next) => {
+        const request = new URL(req.url ?? "/", "http://localhost");
+        const raw = request.pathname.slice(1);
+        if (!raw || raw === "index.html" || files.includes(raw)) return next();
+        if (files.includes(raw + "/index.html")) {
+          res.writeHead(301, { Location: "/" + raw + "/" + request.search });
+          res.end();
+          return;
+        }
+        if (
+          files.includes(raw + "index.html") ||
+          !req.headers.accept?.includes("text/html")
+        )
+          return next();
+        res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+        res.end(
+          readFileSync(resolve(server.config.build.outDir, "404.html"), "utf8"),
+        );
+      });
+    },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const key = req.url?.split("?")[0].slice(1) ?? "";
+        const raw = req.url?.split("?")[0].slice(1) ?? "";
+        if (!raw) return next();
+        if (files.includes(raw + "/index.html")) {
+          res.writeHead(301, { Location: "/" + raw + "/" });
+          res.end();
+          return;
+        }
+        const key = raw.endsWith("/") ? raw + "index.html" : raw;
         if (Object.hasOwn(plates, key)) {
           res.setHeader("Content-Type", "image/svg+xml");
           res.end(plates[key]);
           return;
         }
-        if (key === "sk.html" || works.some((w) => key === w.id + ".html")) {
+        const missing =
+          !files.includes(key) &&
+          key !== "index.html" &&
+          req.headers.accept?.includes("text/html") &&
+          !key.startsWith("@");
+        if (files.includes(key) || missing) {
           server
             .transformIndexHtml(
               "/index.html",
@@ -160,7 +210,8 @@ export function seoPlugin(configuredUrl: string = identity.url): Plugin {
             )
             .then((html) => {
               res.setHeader("Content-Type", "text/html; charset=utf-8");
-              res.end(edition(html, key));
+              if (missing) res.statusCode = 404;
+              res.end(edition(html, missing ? "404.html" : key));
             })
             .catch(next);
           return;
@@ -171,8 +222,10 @@ export function seoPlugin(configuredUrl: string = identity.url): Plugin {
     writeBundle(options) {
       const dir = options.dir ?? "dist",
         html = readFileSync(resolve(dir, "index.html"), "utf8");
-      for (const key of ["sk.html", ...works.map((w) => w.id + ".html")])
+      for (const key of files) {
+        mkdirSync(dirname(resolve(dir, key)), { recursive: true });
         writeFileSync(resolve(dir, key), edition(html, key));
+      }
     },
     generateBundle() {
       for (const [fileName, source] of Object.entries(plates))
@@ -180,7 +233,7 @@ export function seoPlugin(configuredUrl: string = identity.url): Plugin {
       this.emitFile({
         type: "asset",
         fileName: "sitemap.xml",
-        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${escapeHtml(url)}</loc></url></urlset>\n`,
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.flatMap((p) => [false, true].map((sk) => "<url><loc>" + escapeHtml(absolute(route(p, sk))) + "</loc></url>")).join("")}</urlset>\n`,
       });
       this.emitFile({
         type: "asset",
@@ -190,7 +243,7 @@ export function seoPlugin(configuredUrl: string = identity.url): Plugin {
     },
   };
 }
-import { page, plates } from "../src/atlas/page";
-import { works, publications } from "../src/content/papers";
-import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { plates } from "../src/atlas/page";
+import { files, paths, route, render, resolvePage } from "../src/cinema/pages";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";

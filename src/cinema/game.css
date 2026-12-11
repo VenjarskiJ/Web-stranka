@@ -1,0 +1,19 @@
+.controls [hidden] {
+  display: none;
+}
+#mix > button {
+  margin: 10px 8px 0 0;
+}
+#mix > button:first-of-type {
+  background: #ffb244;
+  color: #172541;
+}
+.projector canvas:focus-visible {
+  outline: 2px solid #ffc168;
+}
+@media (max-width: 600px) {
+  .projector canvas {
+    margin-inline: -3vw;
+    width: calc(100% + 6vw);
+  }
+}
