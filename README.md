@@ -7,23 +7,27 @@ React/Vite portfolio with English and Slovak content, research publications, an 
 
 Install from `package-lock.json` with `npm ci`, then run `npm run dev`. Build with `npm run build`.
 
-## The Missing View
+## Vision studies — current edition
 
-The homepage is an interactive bilingual React portfolio with a canvas portrait, three hands-on research studies and two optional playgrounds. The Vite SEO plugin generates a static HTML edition for non-scripted visits. Each work has its own HTML entry. The optical sculpture uses inverse pinhole projection across multiple depth planes; the camera, landscape and glider are rendered with Canvas 2D and SVG, without a WebGL requirement. The camera moves through a bounded corridor rather than an unrestricted 3D city. The boatyard is synthetic, not an algorithm benchmark. The KRAFT comparison is a manually aligned crop, and the multiview study uses recorded video, not synthesized images.
+The English and Slovak pages are pre-rendered by Vite from `src/cinema/pages.ts`. Work, publications and contact links work without JavaScript. The homepage opens with Jaroslav’s work and an interactive photograph, followed by research studies, Rooftop Cinema and a collaboration invitation. Styles and the opening layout live in `src/cinema/edition.css` and `src/cinema/field-guide.ts`.
 
-Run `node scripts/atlas-test.cjs` after building, with Playwright available and Chrome installed. Local screenshots are saved under `.codex-tools/atlas`. The previous React experience remains accessible at `?studio`.
+The HiRISE photograph (PIA22512; NASA/JPL-Caltech/University of Arizona) is included locally as `public/lyot-dune.webp`. `edge-study.ts` derives a Sobel edge image and a five-colour luminance map from it. A native range input clips the selected result; dragging never recomputes the pixels. Without scripting, visitors see the original image with its credit. This is an illustration of image processing, not a result from a Mars research project.
+
+The light/dark switch starts with the system preference and persists a manual choice under `jv:theme`. The first-paint theme is set in `index.html`; subsequent changes and lab components use `src/cinema/theme.ts`.
+
+After building, run `node scripts/atlas-test.cjs` with Playwright available and Chrome installed to exercise both languages, mobile navigation, static fallbacks and game flows. To test the three responsive widths and theme persistence, serve the build with `npm run preview -- --host 127.0.0.1 --port 4219` and run `node scripts/edition-test.cjs` (or set `EDITION_URL`). Screenshots go to `.codex-tools/cinema` and `.codex-tools/edition`.
 
 ## Signal Room — interactive edition
 
-The hero is a locally lit, textured BoomBox and a miniature Ingenuity helicopter. On desktop, drag the radio stage or use the arrow keys to orbit; scrolling changes the camera path. A single WebGL canvas runs a GPU particle field and a Three.js composer (bloom, velocity-sensitive chromatic/lens effects and a beat-driven wave). Enter the playground to perform on four synthesizer pads (1–4) and fly with WASD/arrows or tap a beacon for autopilot. Three captures unlock the colour remix; Escape returns to the exhibition. Sound starts muted and needs a user gesture.
+The optional playground at `/play/signal-room/` features a locally lit, textured BoomBox and a miniature Ingenuity helicopter. On desktop, drag the radio stage or use the arrow keys to orbit; scrolling changes the camera path. A single WebGL canvas runs a GPU particle field and a Three.js composer (bloom, velocity-sensitive chromatic/lens effects and a beat-driven wave). Enter the playground to perform on four synthesizer pads (1–4) and fly with WASD/arrows or tap a beacon for autopilot. Three captures unlock the colour remix; Escape returns to the exhibition. Sound starts muted and needs a user gesture.
 
 Touch, reduced-motion and constrained devices start with a local studio render. The flight and beat controls remain playable without WebGL. The 3D edition is optional; rendering pauses offscreen and in hidden tabs. Credits, source links and usage terms live in `public/models/credits.html`. The geometry in BoomBox is unmodified; to reproduce the lightweight texture pack, run `python scripts/pack-radio.py ORIGINAL.glb public/models/boombox.glb` with Pillow. Build validates GLB, HDR and preview assets before and after bundling.
 
-The camera lab retains its controls, and the About portrait is the original image with optional hover-only luminance parallax, not a reconstruction. The shader does not change the image supplied to search engines.
+The camera lab retains its controls. The original profile portrait used for search previews is separate from the interactive homepage photograph.
 
 ## Search identity and a custom domain
 
-GitHub Pages builds use the deployed base URL reported by the Pages service for the canonical URL, portrait metadata and sitemap. This reads the existing hosting configuration; it does not set a domain or change DNS. Local builds without `SITE_URL` use `https://venjarskij.github.io/Web-stranka/`. Identity is centralized in `src/content/site.ts`.
+GitHub Pages builds use the deployed base URL reported by the Pages service for the canonical URL, portrait metadata and sitemap. This reads the existing hosting configuration; it does not set a domain or change DNS. Local builds without `SITE_URL` use `https://jaroslavvenjarski.com/`. Identity is centralized in `src/content/site.ts`.
 
 Google supports a separate site name at a domain/subdomain root, not a project subdirectory. Adding metadata at `/Web-stranka/` alone cannot guarantee replacement of the `github.io` site label. A project-level `robots.txt` also does not control the hostname root.
 
@@ -35,6 +39,6 @@ To finish a domain migration: register/select the owner's domain, configure GitH
 
 `public/companion/jaro.webp` is a local export of the owner's existing v2 Jaro atlas (192×208 cells, 8×11 grid). It needs no Pets API or expiring URL in the browser. `source.json` records its stable source identity. The site does not modify the active pet in the app.
 
-The companion greets, occasionally walks on desktop, looks toward nearby pointer movement and opens the contact options. On mobile it sits below the hero text instead of covering page buttons. Reduced-motion preferences stop sprite animation; background tabs and off-screen sprites pause it. Visitors can hide it and restore it from the footer. The former placeholder portrait card has been removed.
+The projectionist appears in the Rooftop Cinema scene below the research index. The figure links to the short film game. Scene animation is mounted on approach, pauses offscreen, and respects reduced motion.
 
 The optional `scripts/prepare-web-assets.py` reproduces favicon PNGs and the optimized atlas from a downloaded source at `.codex-tools/jaro-spritesheet.png`, using Pillow. Generated production assets are checked in, so Python and Pets access are not needed for normal builds.

@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#102542" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (() => {
+        let saved;
+        try { saved = localStorage.getItem("jv:theme"); } catch {}
+        const dark = saved === "dark" || (saved !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.classList.toggle("dark", dark);
+        document.querySelector('meta[name="theme-color"]').content = dark ? "#12171c" : "#f5f4ed";
+      })();
+    </script>
     <!-- cinema:base -->
     <!-- portfolio:seo -->
     <link rel="stylesheet" href="/fonts/studio-fonts.css" />

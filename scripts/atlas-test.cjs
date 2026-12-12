@@ -111,6 +111,8 @@ const server = require("node:http").createServer((req, res) => {
         assert(await page.locator(".projectionist").isVisible());
         assert.equal(await page.locator(".print-tabs").count(), 0);
         await capture("home");
+        await page.locator(".cinemascope").scrollIntoViewIfNeeded();
+        await page.waitForSelector(".cinemascope.ready");
         if (!phone) {
           for (const [ms, name] of [
             [2050, "flight"],
@@ -298,11 +300,8 @@ const server = require("node:http").createServer((req, res) => {
             );
             await click(link);
             await page.waitForURL(url + locale + (key ? "" : "work/"));
-            // Wait for the shared element transition to finish before traversing again.
-            if (!phone) await page.waitForTimeout(425);
             await page.goBack();
-            if (!phone) await page.waitForTimeout(425);
-            assert.equal(page.url(), url + locale + key);
+            await page.waitForURL(url + locale + key);
           }
         }
         console.log(mode, "28 routes, direct, refresh and back OK");

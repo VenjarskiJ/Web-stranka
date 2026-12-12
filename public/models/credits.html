@@ -1,9 +1,41 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Signal Room — scene credits | Jaroslav Venjarski</title>
-<style>html{background:#211b28;color:#f6f2e9;font:17px/1.65 system-ui}main{max-width:42rem;margin:10vh auto;padding:0 6vw}h1{font:italic 3.2rem/1 Georgia}a{color:#dfff68}li{margin-block:1rem}</style>
-<main><a href="../">← Jaroslav Venjarski</a><p>JV—FM / Production notes</p><h1>Scene credits.</h1>
+<script>
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  function theme() {
+    let value;
+    try { value = localStorage.getItem('jv:theme'); } catch {}
+    return value === 'dark' || value === 'light' ? value : system.matches ? 'dark' : 'light';
+  }
+  document.documentElement.dataset.theme = theme();
+</script>
+<style>
+html{color-scheme:light dark;background:light-dark(#f5f4ed,#12171c);color:light-dark(#152224,#f4f4e9);font:17px/1.65 system-ui}
+html[data-theme=dark]{color-scheme:dark}html[data-theme=light]{color-scheme:light}
+main{max-width:46rem;margin:6vh auto;padding:0 6vw}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid;padding-bottom:1rem}
+h1{font:italic clamp(3rem,10vw,6rem)/1 Georgia;margin:.4em 0}a{color:light-dark(#295344,#d8ff64)}li{margin-block:1rem}button{background:transparent;color:inherit;border:1px solid;border-radius:20px;padding:8px 14px;cursor:pointer}
+</style>
+<main><header><a href="../">← Jaroslav Venjarski</a><button type="button" class="theme-switch" aria-label="Dark mode" hidden></button></header><p>JV / Production notes</p><h1>Scene credits.</h1>
 <ul><li><a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BoomBox">BoomBox model and reference render</a> by Microsoft, 2017, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Textures repacked for this edition.</li>
 <li><a href="https://polyhaven.com/a/studio_small_03">Studio Small 03</a> environment by Greg Zaal / Poly Haven, CC0.</li>
 <li><a href="https://science.nasa.gov/3d-resources/ingenuity-mars-helicopter/">Ingenuity Mars Helicopter</a> model provided by NASA, displayed as a playable miniature. <a href="https://www.nasa.gov/nasa-brand-center/images-and-media/">NASA media usage guidelines</a>. This independent portfolio is not affiliated with or endorsed by NASA.</li>
+<li><a href="https://science.nasa.gov/photojournal/once-in-a-blue-dune/">Once in a Blue Dune (PIA22512)</a>: NASA/JPL-Caltech/University of Arizona. <a href="https://www.uahirise.org/media/usage.php">HiRISE image usage</a>. Source photograph in enhanced colour. Edge detection and tone mapping are interactive illustrations, not Mars research by Jaroslav Venjarski.</li>
 <li>Model decoding: <a href="https://github.com/google/draco">Google Draco</a>, Apache-2.0, via Three.js. Typefaces: Space Grotesk and IBM Plex Mono, SIL Open Font License (<a href="../fonts/OFL-SpaceGrotesk.txt">Space Grotesk</a>; <a href="../fonts/OFL-PlexMono.txt">IBM Plex</a>).</li></ul>
-<p>Sound design: synthesized in the browser. No recorded audio or microphone input.</p></main></html>
+<p>Sound design: synthesized in the browser. No recorded audio or microphone input.</p></main>
+<script>
+const button = document.querySelector('.theme-switch');
+function paint(mode) {
+  document.documentElement.dataset.theme=mode;
+  button.setAttribute('aria-pressed',String(mode==='dark'));
+  button.textContent=mode==='dark'?'◐ Dark':'◐ Light';
+}
+paint(theme()); button.hidden=false;
+button.onclick=()=>{
+ const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+ try{localStorage.setItem('jv:theme',next)}catch{}
+ paint(next);
+};
+system.addEventListener('change',()=>paint(theme()));
+window.addEventListener('storage',()=>paint(theme()));
+window.addEventListener('pageshow',e=>{if(e.persisted)paint(theme())});
+</script></html>

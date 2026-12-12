@@ -262,7 +262,7 @@ export function start(sk: boolean) {
     download.download = "Rooftop-Cinema-" + selected.join("") + ".png";
     download.href = print.toDataURL("image/png");
     home.textContent = t("See it on the roof →", "Na strechu →");
-    home.href = sk ? "./sk/" : "./";
+    home.href = sk ? "./sk/#screening" : "./#screening";
     for (const el of [replay, download, home]) el.className = "reward";
     controls.prepend(replay, download, home);
     replay.focus({ preventScroll: true });

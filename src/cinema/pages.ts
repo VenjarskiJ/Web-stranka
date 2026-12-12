@@ -1,6 +1,8 @@
 import { identity as me } from "../content/site";
 import { publications, works } from "../content/papers";
 
+import { frontispiece, editionSwitch } from "./field-guide";
+
 const sections = ["work", "play", "about", "publications", "contact"];
 const shows = [
   "rooftop-cinema",
@@ -146,23 +148,22 @@ export function render(path: string, sk: boolean) {
           );
   const game = link("play/rooftop-cinema");
   const header = `<a class="skip" href="${path === "404" ? "./404.html" : link(path)}#content">${t("Skip to content", "Preskočiť na obsah")}</a>
- <nav class="marquee" aria-label="${t("Main", "Hlavná ponuka")}"><a class="sig" aria-label="Jaroslav Venjarski" href="${link()}">JV</a>
+ <nav class="marquee" aria-label="${t("Main", "Hlavná ponuka")}"><a class="sig" aria-label="Jaroslav Venjarski" href="${link()}"><b>JV<span>·</span></b><small>${t("Vision studies", "Obrazové štúdie")}</small></a>
  ${sections.map((s, k) => `<a ${path.split("/")[0] === s ? 'aria-current="page"' : ""} href="${link(s)}">${labels[k]}</a>`).join("")}
- <a class="language" lang="${sk ? "en" : "sk"}" href="${route(path === "404" ? "" : path, !sk)}">${sk ? "EN" : "SK"}</a></nav>`;
+ <a class="language" lang="${sk ? "en" : "sk"}" href="${route(path === "404" ? "" : path, !sk)}">${sk ? "EN" : "SK"}</a>${editionSwitch(t)}</nav>`;
   const profiles = `<div class="refs"><a href="${me.profiles[0]}">ResearchGate ↗</a><a href="${me.profiles[1]}">ORCID ↗</a><a href="https://www.fei.stuba.sk/dokumenty/docs/Obhaj._dp/2026/Venjarski.pdf">${t("PhD thesis", "Dizertačná práca")} ↗</a></div>`;
   const ticket = `<a class="ticket" href="${game}"><span>${t("Play the short", "Zahraj si film")}</span></a>`;
-  const home = `<section class="cinemascope">
- <div class="set"><picture><source media="(max-aspect-ratio:4/5)" srcset="./rooftop-phone.webp"><img fetchpriority="high" src="./rooftop.webp" alt="${t("A swallow on a cinema screen above the rooftops of Bratislava.", "Lastovička na plátne nad strechami Bratislavy.")}"></picture>
+  const screening = `<section class="cinemascope">
+ <div class="set"><picture><source media="(max-aspect-ratio:4/5)" srcset="./rooftop-phone.webp"><img loading="lazy" src="./rooftop.webp" alt="${t("A swallow on a cinema screen above the rooftops of Bratislava.", "Lastovička na plátne nad strechami Bratislavy.")}"></picture>
  <div class="lamps"></div><div class="beam"></div><div class="memory"></div>
  <canvas id="ribbon" width="1000" height="320" aria-hidden="true"></canvas>
  <a class="projectionist" href="${game}" aria-label="${t("Play Rooftop Cinema with Jaro", "Zahraj si Strešné kino s Jarom")}"><i class="jaro"></i></a>
  <div class="shutter"></div></div>
- <div class="billing"><div><h1>Jaroslav Venjarski</h1><p>${t("Computer vision researcher", "Výskumník počítačového videnia")} · Bratislava</p></div>${ticket}</div>
+ <div class="billing"><div><h2>Rooftop Cinema</h2><p>${t("After hours · An interactive short", "Po práci · Interaktívny krátky film")}</p></div>${ticket}</div>
  <button id="still" hidden type="button"></button></section>`;
   function plate(k: number) {
-    const item = works[k];
     // No old Orbit frames requested on the home page.
-    return `<div class="proof proof-${k}" style="view-transition-name:plate-${item.id}" aria-hidden="true">
+    return `<div class="proof proof-${k}" aria-hidden="true">
  ${
    k === 0
      ? `<div class="twins"><img loading="lazy" src="./${me.portrait.file}" alt=""><img loading="lazy" src="./${me.portrait.file}" alt=""></div><svg viewBox="0 0 360 200" preserveAspectRatio="none"><path d="M75 96L240 84M106 94L278 82M90 119L260 112M88 136L258 130" stroke="#ffe2a0" fill="none"/>${[
@@ -187,7 +188,7 @@ export function render(path: string, sk: boolean) {
  </div>`;
   }
   const heading = (k: number) =>
-    `<span style="view-transition-name:title-${works[k].id}">${works[k].title}</span>`;
+    `<span>${works[k].title}</span>`;
   const gallery = `<div class="gallery">${works.map((w, k) => `<a class="study" id="${w.id}" href="${link("work/" + w.id)}">${plate(k)}<small>0${k + 1} &nbsp; / &nbsp; ${publications[w.paper].year}</small><h2>${heading(k)} ↗</h2><p>${journal[k][0]}</p></a>`).join("")}</div>`;
   const paper = (
     p: (typeof publications)[number],
@@ -198,8 +199,9 @@ export function render(path: string, sk: boolean) {
   let content = "";
   if (!path)
     content =
-      home +
-      `<div class="sheet"><small>${t("Open to research & project collaboration", "Otvorený výskumnej aj projektovej spolupráci")}</small><h2 class="display">${t("Selected work", "Vybrané práce")}</h2>${gallery}<a class="up" href="${link("about")}">${t("About me and my teaching", "O mne a mojej výučbe")} →</a></div>`;
+      frontispiece(t, link) +
+      `<div class="sheet research-shelf"><div class="section-rule"><span>01 / ${t("Research index", "Výber výskumu")}</span><a href="${link("work")}">${t("All studies", "Všetky práce")} ↗</a></div><h2 class="display">${t("Selected work", "Vybrané práce")}<i>.</i></h2>${gallery}</div>` +
+      `<div class="sheet after-hours" id="screening"><div class="section-rule"><span>02 / ${t("After hours", "Po práci")}</span><a href="${link("play")}">${t("All experiments", "Všetky experimenty")} ↗</a></div>${screening}</div><aside class="invitation"><small>FEI STU &nbsp;/&nbsp; Bratislava</small><h2>${t("Have a project in mind?", "Máš nápad na projekt?")}</h2><a class="action-solid" href="${link("contact")}">${t("Start a conversation", "Napíš mi")} ↗</a></aside>`;
   else if (path === "work")
     content = `<h1>${name}</h1><p class="lead">${t("Researching what machines can see. Building what people can experience.", "Skúmam, čo stroje vidia. Tvorím to, čo ľudia môžu zažiť.")}</p>${gallery}<a class="up" href="${link("publications")}">${labels[3]} →</a>`;
   else if (i >= 0)
@@ -245,6 +247,6 @@ export function render(path: string, sk: boolean) {
  <button>${t("Open email draft", "Otvoriť koncept e-mailu")} ↗</button><button type="button" id="copy">${t("Copy message", "Kopírovať správu")}</button><p role="status"></p></form></div>`;
   else
     content = `<h1>404</h1><p class="lead">${t("This reel is missing. Return to the cinema.", "Tento film sa stratil. Späť do kina.")}</p><a href="./">← Jaroslav Venjarski</a>`;
-  const body = `<div class="cinema ${!path ? "home" : ""} ${j >= 0 || path === "play" ? "evening" : ""}" data-route="${path}">${header}<main class="${path ? "sheet" : ""}" id="content" tabindex="-1">${content}</main><footer class="end"><a href="${link()}">← Jaroslav Venjarski</a><a href="./models/credits.html">${t("Scene credits", "Zdroje scény")}</a><a href="${link("contact")}">${labels[4]} ↗</a></footer></div>`;
+  const body = `<div class="cinema ${!path ? "home" : ""} ${j >= 0 || path === "play" ? "evening" : ""}" data-route="${path}">${header}<main class="${path ? "sheet" : ""}" id="content" tabindex="-1">${path && path !== "404" ? `<div class="chapter-mark"><span>JV / ${t("Field guide", "Zápisník")}</span><i></i><span>0${sections.indexOf(path.split("/")[0]) + 1} / ${labels[sections.indexOf(path.split("/")[0])]}</span></div>` : ""}${content}</main><footer class="end"><a href="${link()}">← Jaroslav Venjarski</a><a href="./models/credits.html">${t("Scene credits", "Zdroje scény")}</a><a href="${link("contact")}">${labels[4]} ↗</a></footer></div>`;
   return { body, title, description };
 }

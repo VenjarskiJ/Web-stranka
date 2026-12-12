@@ -165,7 +165,7 @@ export function seoPlugin(configuredUrl: string = identity.url): Plugin {
       server.middlewares.use((req, res, next) => {
         const request = new URL(req.url ?? "/", "http://localhost");
         const raw = request.pathname.slice(1);
-        if (!raw || raw === "index.html" || files.includes(raw)) return next();
+        if (!raw || raw === "index.html" || raw === "models/credits.html" || files.includes(raw)) return next();
         if (files.includes(raw + "/index.html")) {
           res.writeHead(301, { Location: "/" + raw + "/" + request.search });
           res.end();
@@ -185,7 +185,7 @@ export function seoPlugin(configuredUrl: string = identity.url): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const raw = req.url?.split("?")[0].slice(1) ?? "";
-        if (!raw) return next();
+        if (!raw || raw === "models/credits.html") return next();
         if (files.includes(raw + "/index.html")) {
           res.writeHead(301, { Location: "/" + raw + "/" });
           res.end();

@@ -1,4 +1,8 @@
 import "./cinema.css";
+import "./edition.css";
+import { bindTheme } from "./theme";
+import { inspectEdges } from "./edge-study";
+bindTheme();
 import { identity } from "../content/site";
 import { rooftop } from "./rooftop";
 const path = document.querySelector<HTMLElement>(".cinema")?.dataset.route;
@@ -30,7 +34,24 @@ function redirect() {
 }
 redirect();
 window.addEventListener("hashchange", redirect);
-if (path === "") rooftop(sk);
+if (path === "") {
+  const specimen = document.querySelector<HTMLElement>(".specimen");
+  if (specimen) void inspectEdges(specimen, sk);
+  const cinema = document.querySelector<HTMLElement>(".cinemascope");
+  if (cinema) {
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          near.disconnect();
+          cinema.classList.add("ready");
+          rooftop(sk);
+        }
+      },
+      { rootMargin: "180px" },
+    );
+    near.observe(cinema);
+  }
+}
 if (path === "play/rooftop-cinema") import("./game").then((m) => m.start(sk));
 const demo = document.querySelector<HTMLElement>("[data-study]");
 if (demo)
