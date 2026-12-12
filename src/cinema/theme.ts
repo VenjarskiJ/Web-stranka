@@ -22,7 +22,7 @@ export function bindTheme() {
     button!.setAttribute("aria-pressed", String(dark));
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", dark ? "#12171c" : "#f5f4ed");
+      ?.setAttribute("content", dark ? "#070919" : "#f5f7ff");
     window.dispatchEvent(new Event("jv-theme"));
   }
   function sync() {

@@ -1,7 +1,8 @@
 import { identity as me } from "../content/site";
 import { publications, works } from "../content/papers";
 
-import { frontispiece, editionSwitch } from "./field-guide";
+import { collaboration } from "./collaboration";
+import { darkroom, frontispiece, editionSwitch } from "./field-guide";
 
 const sections = ["work", "play", "about", "publications", "contact"];
 const shows = [
@@ -148,7 +149,7 @@ export function render(path: string, sk: boolean) {
           );
   const game = link("play/rooftop-cinema");
   const header = `<a class="skip" href="${path === "404" ? "./404.html" : link(path)}#content">${t("Skip to content", "Preskočiť na obsah")}</a>
- <nav class="marquee" aria-label="${t("Main", "Hlavná ponuka")}"><a class="sig" aria-label="Jaroslav Venjarski" href="${link()}"><b>JV<span>·</span></b><small>${t("Vision studies", "Obrazové štúdie")}</small></a>
+ <nav class="marquee" aria-label="${t("Main", "Hlavná ponuka")}"><a class="sig" aria-label="Jaroslav Venjarski" href="${link()}"><b>JV<span>·</span></b><small>${me.name}</small></a>
  ${sections.map((s, k) => `<a ${path.split("/")[0] === s ? 'aria-current="page"' : ""} href="${link(s)}">${labels[k]}</a>`).join("")}
  <a class="language" lang="${sk ? "en" : "sk"}" href="${route(path === "404" ? "" : path, !sk)}">${sk ? "EN" : "SK"}</a>${editionSwitch(t)}</nav>`;
   const profiles = `<div class="refs"><a href="${me.profiles[0]}">ResearchGate ↗</a><a href="${me.profiles[1]}">ORCID ↗</a><a href="https://www.fei.stuba.sk/dokumenty/docs/Obhaj._dp/2026/Venjarski.pdf">${t("PhD thesis", "Dizertačná práca")} ↗</a></div>`;
@@ -166,7 +167,7 @@ export function render(path: string, sk: boolean) {
     return `<div class="proof proof-${k}" aria-hidden="true">
  ${
    k === 0
-     ? `<div class="twins"><img loading="lazy" src="./${me.portrait.file}" alt=""><img loading="lazy" src="./${me.portrait.file}" alt=""></div><svg viewBox="0 0 360 200" preserveAspectRatio="none"><path d="M75 96L240 84M106 94L278 82M90 119L260 112M88 136L258 130" stroke="#ffe2a0" fill="none"/>${[
+     ? `<div class="twins"><img loading="lazy" src="./portrait-preview.webp" alt=""><img loading="lazy" src="./portrait-preview.webp" alt=""></div><svg viewBox="0 0 360 200" preserveAspectRatio="none"><path d="M75 96L240 84M106 94L278 82M90 119L260 112M88 136L258 130" stroke="#ffe2a0" fill="none"/>${[
          [75, 96],
          [240, 84],
          [106, 94],
@@ -182,14 +183,49 @@ export function render(path: string, sk: boolean) {
          )
          .join("")}</svg>`
      : k === 1
-       ? `<div class="angles">${[-4, 0, 4].map((x) => `<img loading="lazy" src="./angle${x}.svg" alt="">`).join("")}</div>`
+       ? `<div class="view-rig">
+         <img loading="lazy" src="./prism-swift.webp" alt="">
+         <svg viewBox="0 0 360 200" fill="none" stroke-width="1.2">
+          <path d="M37 168L178 58L323 168" stroke="#62eaff"/>
+          <path d="M180 168V58" stroke="#ff9d98" stroke-dasharray="4 4"/>
+          <path d="M37 168Q180 194 323 168" stroke="#93affb"/>
+          ${[37, 180, 323].map((x, i) => `<g transform="translate(${x} 168) rotate(${(i - 1) * 43})" stroke="${i === 1 ? "#ff9d98" : "#62eaff"}" fill="#121442"><path d="M-8 -5L-18 -21H18L8 -5Z"/><rect x="-12" y="-6" width="24" height="14" rx="3"/><circle r="4" cy="1"/></g>`).join("")}
+         </svg>
+        </div>`
        : `<img loading="lazy" src="./danube.svg" alt=""><b></b><b></b><i></i>`
  }
  </div>`;
   }
-  const heading = (k: number) =>
-    `<span>${works[k].title}</span>`;
-  const gallery = `<div class="gallery">${works.map((w, k) => `<a class="study" id="${w.id}" href="${link("work/" + w.id)}">${plate(k)}<small>0${k + 1} &nbsp; / &nbsp; ${publications[w.paper].year}</small><h2>${heading(k)} ↗</h2><p>${journal[k][0]}</p></a>`).join("")}</div>`;
+  const heading = (k: number) => `<span>${works[k].title}</span>`;
+  const intros = [
+    t(
+      "What makes a detail easy to recognise in two images? Pick an eye or a nose and follow it across two crops.",
+      "Podľa čoho spoznáš ten istý detail na dvoch záberoch? Vyber oko alebo nos a sleduj jeho polohu v oboch výrezoch.",
+    ),
+    t(
+      "How do you make eye contact when your webcam sits above the screen? Slide between viewpoints to find a natural gaze.",
+      "Ako sa pri videohovore pozrieť do očí, keď je kamera nad displejom? Posúvaj sa medzi zábermi a nájdi prirodzený pohľad.",
+    ),
+    t(
+      "A panorama can line up perfectly across the river and still break a railing at your feet. Move the seam and repair the foreground.",
+      "V panoráme môže protiľahlý breh dokonale sedieť a zábradlie pred tebou sa zlomí. Posuň šev a zarovnaj popredie.",
+    ),
+  ];
+  const gallery = `<div class="gallery">${works.map((w, k) => `<a class="study" id="${w.id}" href="${link("work/" + w.id)}">${plate(k)}<small>0${k + 1} &nbsp; / &nbsp; ${publications[w.paper].year}</small><h2>${heading(k)} ↗</h2><p>${intros[k]}</p><strong class="try-study">${t("Try the demo", "Vyskúšať ukážku")} <span>→</span></strong></a>`).join("")}</div>`;
+  const observations = [
+    t(
+      "A point on the edge of a pupil is easier to distinguish than a patch of smooth skin. Try choosing a detail and notice what surrounds it in both crops.",
+      "Okraj zrenice sa dá rozlíšiť ľahšie než kúsok hladkej pokožky. Vyber detail a všimni si, čo ho obklopuje v oboch výrezoch.",
+    ),
+    t(
+      "Watch the nose against the outline of the cheek as you slide. Which features disappear as you move away from the centre?",
+      "Pri posúvaní sleduj polohu nosa voči obrysu líca. Ktoré detaily sa pri pohľade zboku stratia?",
+    ),
+    t(
+      "Move the seam across a vertical post. Then align the railing separately and check whether the river bank moved with it.",
+      "Posuň šev cez zvislý stĺpik. Potom zarovnaj zábradlie samostatne a skontroluj, či sa spolu s ním posunul aj breh.",
+    ),
+  ];
   const paper = (
     p: (typeof publications)[number],
   ) => `<article class="citation"><small>${p.year} · ${p.venue}</small><h2><a href="${p.url}">${p.title} ↗</a></h2><p>${p.authors}</p><p>${sk ? ["Metóda párovania bodov adaptuje prah gradientu a využíva Q-NCC. Pri dátach zameraných na ľudí dosiahla presnosť párovania 98,9 %.", "Syntéza stredového pohľadu s využitím bodov tváre, Delaunayovej triangulácie a afinných transformácií.", "Oddelenie popredia s využitím bodov a kontúr v posunutých stereo záberoch.", "Porovnanie geometrických artefaktov pri klasickom a hĺbkovo vrstvenom skladaní.", "Možnosti automatického skladania a hranice klasických 2D postupov pri blízkych objektoch."][publications.indexOf(p)] : p.summary}</p>
@@ -201,14 +237,24 @@ export function render(path: string, sk: boolean) {
     content =
       frontispiece(t, link) +
       `<div class="sheet research-shelf"><div class="section-rule"><span>01 / ${t("Research index", "Výber výskumu")}</span><a href="${link("work")}">${t("All studies", "Všetky práce")} ↗</a></div><h2 class="display">${t("Selected work", "Vybrané práce")}<i>.</i></h2>${gallery}</div>` +
-      `<div class="sheet after-hours" id="screening"><div class="section-rule"><span>02 / ${t("After hours", "Po práci")}</span><a href="${link("play")}">${t("All experiments", "Všetky experimenty")} ↗</a></div>${screening}</div><aside class="invitation"><small>FEI STU &nbsp;/&nbsp; Bratislava</small><h2>${t("Have a project in mind?", "Máš nápad na projekt?")}</h2><a class="action-solid" href="${link("contact")}">${t("Start a conversation", "Napíš mi")} ↗</a></aside>`;
+      collaboration(t, link) +
+      darkroom(t, link) +
+      `<div class="sheet after-hours" id="screening"><div class="section-rule"><span>03 / ${t("Playground", "Herná zóna")}</span><a href="${link("play")}">${t("All experiments", "Všetky experimenty")} ↗</a></div>${screening}<div class="quick-play">${shows
+        .slice(1)
+        .map(
+          (slug, k) =>
+            `<a href="${link("play/" + slug)}"><strong>${showNames[k + 1]} ↗</strong><p>${descriptions[k + 1]}</p></a>`,
+        )
+        .join(
+          "",
+        )}</div></div><aside class="invitation"><small>FEI STU &nbsp;/&nbsp; Bratislava</small><h2>${t("Have a project in mind?", "Máš nápad na projekt?")}</h2><a class="action-solid" href="${link("contact")}">${t("Start a conversation", "Napíš mi")} ↗</a></aside>`;
   else if (path === "work")
     content = `<h1>${name}</h1><p class="lead">${t("Researching what machines can see. Building what people can experience.", "Skúmam, čo stroje vidia. Tvorím to, čo ľudia môžu zažiť.")}</p>${gallery}<a class="up" href="${link("publications")}">${labels[3]} →</a>`;
   else if (i >= 0)
     content = `${back("work")}<h1>${heading(i)}</h1><div class="case">${plate(i)}<div><h2>${journal[i][0]}</h2><p>${journal[i][1]}</p><small>${t("Limits", "Obmedzenia")}</small><p>${journal[i][2]}</p></div></div>
- <div data-study="${i}"></div><small>${t("Source & paper", "Zdroj a článok")}</small>${paper(publications[works[i].paper])}<a class="up" href="${link("work/" + works[(i + 1) % 3].id)}">${t("Next", "Ďalej")} · ${works[(i + 1) % 3].title} →</a>`;
+ <section class="study-instructions"><small>${t("What to look for", "Čo si všimnúť")}</small><p>${observations[i]}</p></section><div data-study="${i}"></div><small>${t("Source & paper", "Zdroj a článok")}</small>${paper(publications[works[i].paper])}<a class="up" href="${link("work/" + works[(i + 1) % 3].id)}">${t("Next", "Ďalej")} · ${works[(i + 1) % 3].title} →</a>`;
   else if (path === "play")
-    content = `<small>${t("Bratislava · Tonight’s programme", "Bratislava · Dnešný program")}</small><h1>${name}</h1>
+    content = `<small>${t("Experiments with images, motion & sound", "Experimenty s obrazom, pohybom a zvukom")}</small><h1>${name}</h1>
  <div class="programme">${shows.map((s, k) => `<a href="${link("play/" + s)}"><div class="poster art${k}">${k <= 2 ? `<img src="./${["rooftop.webp", "cover.svg", "models/poster.jpg"][k]}" alt="">` : k === 3 ? `<img src="./angle0.svg" alt="">` : '<i class="jaro"></i>'}</div><div><small>№ 0${k + 1}</small><h2>${showNames[k]} ↗</h2><p>${descriptions[k]}</p></div></a>`).join("")}</div>`;
   else if (j >= 0)
     content = `${back("play")}<h1>${name}</h1><p class="lead">${descriptions[j]}</p>
@@ -227,7 +273,7 @@ export function render(path: string, sk: boolean) {
  <p>${t("I studied telecommunications at the Slovak University of Technology in Bratislava (M.S. 2019–2021, Ph.D. 2021–2026). At the Institute of Multimedia Information and Communication Technologies, I work on feature matching, depth-aware stitching and novel view synthesis for real-time telepresence.", "Na Slovenskej technickej univerzite v Bratislave som vyštudoval telekomunikácie (Ing. 2019–2021, PhD. 2021–2026). Na Ústave multimediálnych informačných a komunikačných technológií pracujem na párovaní príznakov, skladaní obrazu s využitím hĺbky a syntéze pohľadov pre teleprezenciu v reálnom čase.")}</p>${profiles}</div></div>
  <div class="case"><div><h2>${t("Teaching", "Výučba")}</h2><p>${t("I teach digital signal processing (DSP 1 & 2) and supervise bachelor’s and team projects on depth-map interpolation, Instant-NGP scene reconstruction and real-time vision pipelines.", "Učím číslicové spracovanie signálov (DSP 1 a 2). Vediem bakalárske a tímové projekty o interpolácii hĺbkových máp, rekonštrukcii scén cez Instant-NGP a spracovaní obrazu v reálnom čase.")}</p></div><div><h2>${t("Tools & methods", "Nástroje a metódy")}</h2><p>NeRF, 3D Gaussian Splatting, PyTorch, MediaPipe, YOLO, DeepLabV3, Python, C++, OpenCV, NumPy, CUDA, React, Git.</p><a href="${link("play/data-lab")}">Signal Atlas ↗</a></div></div>`;
   else if (path === "publications")
-    content = `<h1>${name}</h1>${profiles}${publications
+    content = `<h1>${name}</h1><p class="lead">${t("From joining two panoramas to finding the same point in two cameras. Read the papers or try the ideas in the linked demos.", "Od spájania panorám po hľadanie rovnakých bodov na dvoch záberoch. Prečítaj si články alebo si vyskúšaj princípy na ukážkach.")}</p>${profiles}${publications
       .map((p) => {
         const w = works.find((a) => publications[a.paper] === p);
         return (
@@ -246,7 +292,7 @@ export function render(path: string, sk: boolean) {
  <label>${t("Message", "Správa")}<textarea name="message" rows="4" required></textarea></label>
  <button>${t("Open email draft", "Otvoriť koncept e-mailu")} ↗</button><button type="button" id="copy">${t("Copy message", "Kopírovať správu")}</button><p role="status"></p></form></div>`;
   else
-    content = `<h1>404</h1><p class="lead">${t("This reel is missing. Return to the cinema.", "Tento film sa stratil. Späť do kina.")}</p><a href="./">← Jaroslav Venjarski</a>`;
-  const body = `<div class="cinema ${!path ? "home" : ""} ${j >= 0 || path === "play" ? "evening" : ""}" data-route="${path}">${header}<main class="${path ? "sheet" : ""}" id="content" tabindex="-1">${path && path !== "404" ? `<div class="chapter-mark"><span>JV / ${t("Field guide", "Zápisník")}</span><i></i><span>0${sections.indexOf(path.split("/")[0]) + 1} / ${labels[sections.indexOf(path.split("/")[0])]}</span></div>` : ""}${content}</main><footer class="end"><a href="${link()}">← Jaroslav Venjarski</a><a href="./models/credits.html">${t("Scene credits", "Zdroje scény")}</a><a href="${link("contact")}">${labels[4]} ↗</a></footer></div>`;
+    content = `<h1>404</h1><p class="lead">${t("I can’t find that page. Back to my portfolio.", "Túto stránku sa nepodarilo nájsť. Späť na úvod.")}</p><a href="./">← Jaroslav Venjarski</a>`;
+  const body = `<div class="cinema ${!path ? "home" : ""} ${j >= 0 || path === "play" ? "evening" : ""}" data-route="${path}">${header}<main class="${path ? "sheet" : ""}" id="content" tabindex="-1">${path && path !== "404" ? `<div class="chapter-mark"><span>JV / ${t("Computer vision", "Počítačové videnie")}</span><i></i><span>0${sections.indexOf(path.split("/")[0]) + 1} / ${labels[sections.indexOf(path.split("/")[0])]}</span></div>` : ""}${content}</main><footer class="end"><a href="${link()}">← Jaroslav Venjarski</a><a href="./models/credits.html">${t("Scene credits", "Zdroje scény")}</a><a href="${link("contact")}">${labels[4]} ↗</a></footer></div>`;
   return { body, title, description };
 }

@@ -45,11 +45,13 @@ const base = process.env.EDITION_URL || "http://127.0.0.1:4219/";
         });
       };
       await go("");
-      await p.locator(".sample-input:visible").waitFor();
+
       assert.equal(await theme(), "dark");
       assert(await fit());
       await snap("dark");
+      await p.locator(".specimen").scrollIntoViewIfNeeded();
       const range = p.locator(".sample-input");
+      await range.waitFor({ state: "visible" });
       await range.focus();
       await range.press("End");
       assert.equal(await range.inputValue(), "100");
@@ -120,12 +122,18 @@ const base = process.env.EDITION_URL || "http://127.0.0.1:4219/";
       await go("");
       assert.equal(await theme(), "dark");
       await p.emulateMedia({ colorScheme: "light" });
-      assert.equal(await theme(), "dark", "an explicit choice overrides the OS");
+      assert.equal(
+        await theme(),
+        "dark",
+        "an explicit choice overrides the OS",
+      );
       await p.evaluate(() => localStorage.removeItem("jv:theme"));
       await p.reload();
       assert.equal(await theme(), "light", "a fresh visit follows the OS");
       await p.emulateMedia({ colorScheme: "dark" });
-      await p.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+      await p.waitForFunction(
+        () => document.documentElement.dataset.theme === "dark",
+      );
       assert.deepEqual(problems, []);
       await ctx.close();
       console.log(w, "OK");

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#102542" />
+    <meta name="theme-color" content="#f5f7ff" />
     <meta name="color-scheme" content="light dark" />
     <script>
       (() => {
@@ -12,7 +12,7 @@
         const dark = saved === "dark" || (saved !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = dark ? "dark" : "light";
         document.documentElement.classList.toggle("dark", dark);
-        document.querySelector('meta[name="theme-color"]').content = dark ? "#12171c" : "#f5f4ed";
+        document.querySelector('meta[name="theme-color"]').content = dark ? "#070919" : "#f5f7ff";
       })();
     </script>
     <!-- cinema:base -->

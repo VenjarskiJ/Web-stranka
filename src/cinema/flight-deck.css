@@ -1,0 +1,1009 @@
+/* A living camera rig: the photo, field, controls and copy are separate layers. */
+:root {
+  --cool: #2869f8;
+  --violet: #623ad8;
+  --warm: #ec466b;
+  --halo: #c9e8ff;
+  --glint: #dcd4ff;
+  --peach: #ffdbc8;
+  --aqua: #027381;
+}
+:root[data-theme="dark"] {
+  --cool: #63eaff;
+  --violet: #9f90ff;
+  --warm: #ff7f9e;
+  --halo: #073a79;
+  --glint: #292074;
+  --peach: #511645;
+  --aqua: #57f8cd;
+}
+.cinema .marquee,
+.cinema.home .marquee {
+  border: 0;
+}
+.cinema .marquee .sig b {
+  background: var(--type);
+  border-radius: 11px;
+  letter-spacing: -0.11em;
+  padding-right: 9px;
+}
+.cinema .marquee .sig b span {
+  color: #fb7056;
+}
+.sig small {
+  font-size: 15px;
+  letter-spacing: -0.045em;
+}
+.marquee a:not(.sig, .language):hover {
+  text-decoration: none;
+  transform: translateY(-2px);
+}
+.marquee a {
+  transition: transform 0.23s;
+}
+.cinema .action-solid {
+  box-shadow: 0 6px 26px color-mix(in srgb, var(--action) 20%, transparent);
+  transition: transform 0.22s;
+}
+.cinema .action-solid:hover {
+  transform: translateY(-3px);
+}
+.flight-deck {
+  isolation: isolate;
+  position: relative;
+  background:
+    radial-gradient(ellipse 29% 42% at 92% 63%, var(--peach), transparent),
+    radial-gradient(ellipse 36% 54% at 67% 49%, var(--halo), transparent),
+    radial-gradient(ellipse 44% 49% at 80% 47%, var(--glint), transparent),
+    radial-gradient(
+      ellipse 44% 24% at 48% 95%,
+      color-mix(in srgb, var(--halo) 44%, transparent),
+      transparent
+    );
+}
+.flight-deck::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(var(--type) 0.65px, transparent 1px) 0 0/24px 24px;
+  opacity: 0.17;
+  mask-image: radial-gradient(ellipse at 75% 48%, black, transparent 68%);
+}
+.deck-shell {
+  max-width: 1850px;
+  margin: auto;
+  padding: 0 var(--space);
+  display: grid;
+  grid-template-columns: 47% 53%;
+  align-items: center;
+  grid-template-rows: minmax(
+      clamp(565px, calc(100svh - 174px), 920px),
+      auto
+    ) auto;
+}
+.flight-deck [hidden] {
+  display: none;
+}
+.stream {
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pilot {
+  position: relative;
+  z-index: 1;
+  padding: 3.5vw 0;
+}
+.pilot h1 {
+  font:
+    600 clamp(76px, 9vw, 162px) / 0.87 "Space Grotesk",
+    sans-serif;
+  letter-spacing: -0.074em;
+  margin: 28px 0 0.24em -0.045em;
+  text-wrap: nowrap;
+}
+.pilot h1 span {
+  background: linear-gradient(
+    112deg,
+    var(--cool) 3%,
+    var(--violet) 45%,
+    var(--warm) 85%,
+    #ff8b38 99%
+  );
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+  padding: 0 0.06em 0.14em 0;
+  margin-bottom: -0.14em;
+}
+.live-status {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font:
+    500 clamp(11px, 0.94vw, 16px) / 1.44 "Space Grotesk",
+    sans-serif;
+  color: var(--sub);
+}
+.live-status i {
+  background: var(--aqua);
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--aqua) 12%, transparent);
+}
+.pilot .role {
+  font-weight: 550;
+  text-wrap: balance;
+  letter-spacing: -0.035em;
+  font-size: clamp(20px, 1.66vw, 28px);
+  line-height: 1.2;
+  max-width: 35ch;
+}
+.pilot .story {
+  color: var(--sub);
+  margin-top: 14px;
+  max-width: 45ch;
+  line-height: 1.48;
+  font-size: clamp(16px, 1.25vw, 23px);
+  text-wrap: pretty;
+}
+.pilot .opening-actions a {
+  font-size: clamp(15px, 1.2vw, 20px);
+}
+.opening-actions .action-solid {
+  padding: 16px 24px;
+}
+.airspace {
+  position: relative;
+  height: min(100%, 54vw);
+  min-height: 450px;
+  isolation: isolate;
+}
+.swift,
+.take-shot {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  aspect-ratio: 1;
+  width: min(78%, 65svh, 690px);
+  pointer-events: none;
+  will-change: transform;
+}
+.swift img,
+.swift canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  object-fit: contain;
+}
+.swift canvas {
+  width: 126.5823%;
+  height: 126.5823%;
+  top: -13.2911%;
+  left: -13.2911%;
+}
+.take-shot {
+  background: none;
+  border: 0;
+  clip-path: ellipse(25% 21% at 45% 48%);
+  pointer-events: auto;
+  cursor: crosshair;
+  z-index: 1;
+}
+.take-shot:focus-visible {
+  background: radial-gradient(
+    circle at 44% 49%,
+    transparent 10%,
+    var(--cool) 10.5% 11%,
+    transparent 11.5%
+  );
+}
+.film-cell {
+  --tint: #72efff;
+  position: absolute;
+  display: block;
+  width: clamp(98px, 8.2vw, 150px);
+  padding: 5px;
+  border: 1px solid #ffffff83;
+  border-radius: 7px;
+  box-shadow:
+    0 10px 24px #04092f3b,
+    inset 0 0 10px #e6efff29;
+  background: #0d133bd9;
+  color: white !important;
+  text-decoration: none;
+  z-index: 2;
+  backdrop-filter: blur(8px);
+  transition:
+    scale 0.18s,
+    box-shadow 0.3s;
+  rotate: var(--tilt);
+  animation: drift 6s ease-in-out infinite alternate;
+}
+.film-cell:hover,
+.film-cell:focus-visible {
+  animation-play-state: paused;
+  scale: 1.15;
+  z-index: 3;
+}
+.film-cell.chosen,
+.film-cell:hover {
+  box-shadow:
+    0 0 0 2px var(--tint),
+    0 0 38px color-mix(in srgb, var(--tint) 62%, transparent);
+}
+.cell-0 {
+  left: 4%;
+  top: 14%;
+  --tilt: -12deg;
+}
+.cell-1 {
+  right: 1%;
+  top: 53%;
+  --tilt: 11deg;
+  --tint: #ffb375;
+  animation-delay: -2.7s;
+}
+.cell-2 {
+  left: 16%;
+  bottom: 12%;
+  --tilt: 8deg;
+  --tint: #ccadff;
+  animation-delay: -5.2s;
+}
+.cell-picture {
+  display: block;
+  position: relative;
+  aspect-ratio: 1.73;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #1f3981;
+}
+.cell-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cell-0 img {
+  transform: translate(75%, 40%) scale(3.5);
+}
+.cell-1 img {
+  transform: scale(1.7);
+  object-position: center 45%;
+}
+.cell-picture i {
+  position: absolute;
+  inset: 18% 32%;
+  border: 1.5px solid var(--tint);
+  mask:
+    conic-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+  clip-path: polygon(
+    0 0,
+    38% 0,
+    38% 35%,
+    60% 35%,
+    60% 0,
+    100% 0,
+    100% 35%,
+    67% 35%,
+    67% 65%,
+    100% 65%,
+    100% 100%,
+    60% 100%,
+    60% 67%,
+    37% 67%,
+    37% 100%,
+    0 100%,
+    0 66%,
+    32% 66%,
+    32% 35%,
+    0 35%
+  );
+}
+.film-cell b {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--tint);
+  padding: 4px 2px 0;
+  font:
+    500 clamp(10px, 0.82vw, 13px) / 1.25 "IBM Plex Mono",
+    monospace;
+  text-transform: uppercase;
+}
+.film-cell b span {
+  font-size: 15px;
+  line-height: 1;
+}
+@keyframes drift {
+  from {
+    translate: -9% -14%;
+    rotate: calc(var(--tilt) - 5deg);
+  }
+  50% {
+    translate: 13% 2%;
+  }
+  to {
+    translate: -7% 21%;
+    rotate: calc(var(--tilt) + 10deg);
+  }
+}
+.flight-paused .film-cell {
+  animation-play-state: paused;
+}
+.prismatic:not(.flight-paused) .swift {
+  animation: aurora 6s linear infinite;
+}
+@keyframes aurora {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+
+.flight-strip {
+  grid-column: 1/-1;
+  color: var(--sub);
+  padding: 17px 0;
+  min-height: 84px;
+  border-block: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.flight-status,
+.deck-options,
+.deck-options button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font:
+    500 clamp(13px, 1vw, 17px) / 1.35 "Space Grotesk",
+    sans-serif;
+}
+.exposures,
+.shot-link {
+  color: var(--mark);
+  white-space: nowrap;
+}
+.cinema .shot-link {
+  color: var(--mark);
+  text-decoration: none;
+  font-weight: 650;
+}
+.shot-link:hover {
+  text-decoration: underline;
+}
+.flight-status {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.deck-options {
+  flex-shrink: 0;
+}
+.exposures {
+  font:
+    500 14px "IBM Plex Mono",
+    monospace;
+  border-right: 1px solid var(--rule);
+  padding: 7px 17px 7px 0;
+}
+.deck-options button {
+  cursor: pointer;
+  color: var(--type);
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+}
+.motion-mode i {
+  display: block;
+  width: 11px;
+  height: 13px;
+  border-inline: 3px solid currentColor;
+}
+.flight-paused .motion-mode i {
+  height: 13px;
+  width: 11px;
+  border: 0;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.sound-mode i {
+  display: flex;
+  align-items: center;
+  height: 20px;
+  gap: 2px;
+}
+.sound-mode b {
+  display: block;
+  width: 2px;
+  height: 6px;
+  background: var(--sub);
+}
+.sound-mode b:nth-child(even) {
+  height: 13px;
+  animation-delay: -0.27s !important;
+}
+.sound-mode b:nth-child(3) {
+  height: 19px;
+  animation-delay: -0.57s !important;
+}
+.sound-mode[aria-pressed="true"] i b {
+  background: var(--mark);
+}
+.flight-deck:not(.flight-paused) .sound-mode[aria-pressed="true"] i b {
+  animation: bars 0.68s infinite alternate;
+}
+@keyframes bars {
+  from {
+    transform: scaleY(0.4);
+  }
+  to {
+    transform: scaleY(1.25);
+  }
+}
+@media (min-width: 801px) and (max-width: 1120px) {
+  .pilot h1 {
+    font-size: 8.6vw;
+  }
+  .airspace {
+    min-height: 420px;
+  }
+  .pilot .role {
+    font-size: 19px;
+  }
+  .pilot .story {
+    font-size: 16px;
+  }
+  .flight-status {
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  .deck-options {
+    gap: 8px;
+  }
+  .deck-options button {
+    white-space: nowrap;
+  }
+  .pilot .opening-actions {
+    column-gap: 13px;
+  }
+}
+@media (max-width: 800px) {
+  .flight-deck {
+    background:
+      radial-gradient(ellipse 42% 23% at 91% 61%, var(--peach), transparent),
+      radial-gradient(ellipse 58% 27% at 56% 64%, var(--halo), transparent),
+      radial-gradient(ellipse 62% 24% at 40% 67%, var(--glint), transparent);
+  }
+  .deck-shell {
+    grid-template-columns: 100%;
+    grid-template-rows: auto auto auto;
+  }
+  .pilot {
+    padding: 22px 0 0;
+  }
+  .pilot h1 {
+    font-size: clamp(54px, 15.2vw, 90px);
+    line-height: 0.91;
+    margin: 0.29em 0 0.28em -0.05em;
+  }
+  .pilot .role {
+    font-size: clamp(17px, 4.6vw, 23px);
+  }
+  .pilot .story {
+    max-width: 53ch;
+    margin-top: 8px;
+    font-size: clamp(14px, 3.8vw, 18px);
+  }
+  .airspace {
+    height: clamp(250px, 79vw, 420px);
+    width: min(100%, 550px);
+    justify-self: center;
+    min-height: 0;
+  }
+  .swift,
+  .take-shot {
+    width: min(76%, 65vw, 350px);
+  }
+  .pilot .opening-actions a {
+    font-size: 14px;
+    min-height: 43px;
+    gap: 6px;
+  }
+  .opening-actions .action-solid {
+    padding: 12px 16px;
+  }
+  .film-cell {
+    width: clamp(76px, 21vw, 93px);
+    padding: 3px;
+  }
+  .film-cell b {
+    font-size: 8px;
+  }
+  .cell-0 {
+    left: 1%;
+    top: 12%;
+  }
+  .cell-1 {
+    right: 1%;
+    top: 52%;
+  }
+  .cell-2 {
+    left: 12%;
+    bottom: 11%;
+  }
+  .live-status {
+    font-size: clamp(10px, 2.9vw, 15px);
+  }
+  .flight-strip {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+    min-height: 96px;
+    padding: 10px 0 4px;
+  }
+  .flight-status {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 12px;
+  }
+  .shot-link {
+    grid-column: 2;
+  }
+  .deck-options {
+    justify-content: space-between;
+  }
+  .exposures {
+    font-size: 12px;
+    padding-right: 10px;
+  }
+  .deck-options button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .marquee .sig small {
+    font-size: 12px;
+  }
+  .pilot .opening-actions {
+    gap: 11px;
+  }
+  .pilot .opening-actions a {
+    font-size: 13px;
+  }
+  .pilot h1 {
+    font-size: 16vw;
+  }
+  .film-cell {
+    width: 72px;
+  }
+  .film-cell b {
+    font-size: 8px;
+  }
+}
+
+/* Connect the experiments and the research to the person behind them. */
+.cinema .research-shelf {
+  padding-bottom: 0;
+}
+.sheet .display {
+  font-weight: 550;
+  letter-spacing: -0.08em;
+}
+.sheet .display i {
+  color: var(--warm);
+}
+.sheet .study,
+.quick-play a {
+  --accent: var(--mark);
+  transition:
+    color 0.25s,
+    border-color 0.25s;
+}
+.study:nth-child(2),
+.quick-play a:nth-child(2) {
+  --accent: var(--violet);
+}
+.study:nth-child(3),
+.quick-play a:nth-child(3) {
+  --accent: var(--warm);
+}
+.sheet .study:hover,
+.quick-play a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.study .proof,
+.sheet .programme .poster {
+  border-radius: 16px;
+}
+.cinema .study:hover .proof {
+  transform: translateY(-5px) rotate(-1deg);
+  filter: saturate(1.45);
+}
+.cinema .study .try-study {
+  font-size: 14px;
+  color: var(--mark);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.try-study span {
+  transition: translate 0.2s;
+}
+.study:hover .try-study span {
+  translate: 8px;
+}
+.sheet.collab {
+  padding-top: 2.5vw;
+}
+.collab .display,
+.darkroom h2 {
+  max-width: 17ch;
+  text-wrap: balance;
+}
+.brief-grid {
+  border-top: 1px solid var(--rule);
+}
+.brief-grid details {
+  border-bottom: 1px solid var(--rule);
+  padding: 16px 0;
+}
+.brief-grid summary {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+  font-size: clamp(20px, 2.4vw, 36px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.brief-grid summary span {
+  color: var(--mark);
+  font:
+    500 13px "IBM Plex Mono",
+    monospace;
+}
+.brief-grid summary::-webkit-details-marker {
+  display: none;
+}
+.brief-grid summary:after {
+  content: "+";
+  margin-left: auto;
+  color: var(--mark);
+}
+.brief-grid details[open] summary:after {
+  content: "−";
+}
+.brief-grid details[open] summary,
+.brief-grid summary:hover {
+  color: var(--mark);
+}
+.brief-grid article {
+  margin: 18px 0 16px 34%;
+  max-width: 63ch;
+}
+.brief-grid h3 {
+  margin: 0;
+  font:
+    550 clamp(21px, 2vw, 33px) / 1.13 "Space Grotesk",
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.brief-grid p,
+.darkroom p,
+.quick-play p {
+  font-size: clamp(16px, 1.3vw, 20px);
+  color: var(--sub);
+  margin: 0.6em 0;
+  line-height: 1.55;
+}
+.brief-grid .opening-actions {
+  flex-wrap: wrap;
+  row-gap: 6px;
+  margin-top: 20px;
+}
+.darkroom {
+  display: grid;
+  grid-template-columns: 42% 52%;
+  gap: 6%;
+  align-items: center;
+  background: var(--surface-raised);
+}
+.room-copy small {
+  margin-top: 0;
+}
+.darkroom .room-copy h2 {
+  font-size: clamp(36px, 4.6vw, 78px);
+  margin-bottom: 20px;
+}
+.lab-jump {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 16px;
+}
+.cinema .after-hours {
+  padding-top: 5vw;
+}
+.quick-play {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+  margin-top: 28px;
+}
+.quick-play a {
+  text-decoration: none;
+  border-top: 2px solid var(--rule);
+  padding: 15px 0;
+}
+.quick-play strong {
+  font-size: clamp(18px, 1.6vw, 28px);
+  letter-spacing: -0.05em;
+}
+.quick-play p {
+  font-size: 16px;
+}
+.invitation {
+  background: linear-gradient(
+    112deg,
+    var(--surface-raised) 35%,
+    color-mix(in srgb, var(--glint) 75%, var(--surface-raised)),
+    var(--peach)
+  );
+}
+@media (max-width: 850px) {
+  .darkroom {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .brief-grid article {
+    margin: 18px 0;
+  }
+  .quick-play {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cinema .after-hours {
+    padding-top: 36px;
+  }
+}
+@media (max-width: 490px) {
+  .quick-play {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .quick-play a {
+    padding: 9px 0;
+  }
+  .quick-play p {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flight-deck.flight-paused .film-cell {
+    animation: none;
+  }
+}
+.cinema[data-route="work"] > .sheet {
+  padding-top: clamp(28px, 3vw, 60px);
+}
+.echoing .airspace :is(.take-shot, .film-cell) {
+  display: none;
+}
+.ear-game {
+  z-index: 1;
+  max-width: 510px;
+  padding-block: 28px;
+}
+.ear-game h2 {
+  font-size: clamp(50px, 7vw, 104px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.08em;
+  margin: 12px 0 16px;
+}
+.ear-game h2:focus {
+  outline: none;
+}
+.ear-game p {
+  color: var(--sub);
+  font-size: clamp(15px, 1.22vw, 21px);
+  line-height: 1.45;
+}
+.game-label,
+.ear-game .game-status {
+  font:
+    500 clamp(12px, 1.01vw, 15px) / 1.45 "IBM Plex Mono",
+    monospace;
+  color: var(--mark);
+}
+.ear-game .game-status {
+  min-height: 3em;
+}
+.pads {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 26px 0 18px;
+}
+.pads button,
+.round-actions button {
+  background: var(--surface-raised);
+  color: var(--type);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  cursor: pointer;
+  font:
+    550 14px "Space Grotesk",
+    sans-serif;
+}
+.pads button {
+  --key: #54d9ff;
+  padding: 18px 0;
+  font-size: 26px;
+  border-bottom: 5px solid var(--key);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--key) 22%, var(--surface-raised)),
+    var(--surface-raised)
+  );
+}
+.pads button:nth-child(2) {
+  --key: #b88eff;
+}
+.pads button:nth-child(3) {
+  --key: #ff92b9;
+}
+.pads button:nth-child(4) {
+  --key: #ffae5d;
+}
+.pads button small {
+  display: block;
+  font:
+    500 clamp(10px, 1.2vw, 14px) / 1.4 "IBM Plex Mono",
+    monospace;
+  text-transform: none;
+  letter-spacing: 0;
+  margin: 6px 0 0;
+  color: inherit;
+}
+.pads button.lit {
+  background: var(--key);
+  color: #091227;
+  box-shadow: 0 6px 28px color-mix(in srgb, var(--key) 58%, transparent);
+}
+.round-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.round-actions button {
+  min-height: 44px;
+  padding: 8px 15px;
+  border-radius: 28px;
+}
+.round-actions .listen {
+  background: var(--action);
+  color: var(--action-ink);
+  border-color: transparent;
+}
+.round-actions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.round-actions button:hover,
+.pads button:hover {
+  border-color: var(--mark);
+}
+.echoing .flight-strip {
+  justify-content: flex-end;
+}
+.flight-strip .echo-mode {
+  color: var(--mark);
+  border-radius: 22px;
+  border: 1px solid var(--rule);
+  padding: 0 16px;
+  background: var(--surface-raised);
+}
+.flight-strip .echo-mode:hover,
+.flight-strip .echo-mode[aria-pressed="true"] {
+  border-color: var(--mark);
+}
+@media (max-width: 800px) {
+  .echoing .deck-shell {
+    grid-template-areas: "game" "opts" "bird";
+  }
+  .ear-game {
+    grid-area: game;
+    padding: 16px 0;
+  }
+  .echoing .flight-strip {
+    grid-area: opts;
+    display: flex;
+    justify-content: space-between;
+    min-height: 0;
+    padding: 6px 0;
+  }
+  .echoing .airspace {
+    grid-area: bird;
+  }
+  .deck-options {
+    width: 100%;
+    gap: 3px;
+  }
+  .deck-options button {
+    padding-inline: 3px;
+  }
+  .flight-strip .echo-mode {
+    padding-inline: 10px;
+  }
+  .pads button {
+    padding: 10px 0;
+  }
+  .round-actions button {
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+}
+.study-instructions {
+  max-width: 780px;
+  margin: 40px auto 0;
+}
+.study-instructions small {
+  margin-bottom: 5px;
+}
+.study-instructions p {
+  margin: 0;
+  color: var(--sub);
+}
+.study-instructions + [data-study] {
+  margin-top: 22px;
+}
+.view-rig {
+  height: 100%;
+  background: radial-gradient(ellipse at 50% 40%, #49318f, #121635 77%);
+}
+.view-rig img {
+  position: absolute;
+  inset: 5% auto auto 37%;
+  width: 30%;
+  height: 64%;
+  object-fit: contain;
+  transform: rotate(-9deg);
+}
+.view-rig svg {
+  inset: 0;
+}
+.study :is(.view-rig img, .proof-2 b + b, .proof-2 i) {
+  transition: transform 0.65s cubic-bezier(0.15, 0.83, 0.3, 1);
+}
+.study:hover .view-rig img {
+  transform: translate(6%, -5%) rotate(9deg) scale(1.09);
+}
+.study:hover .proof-2 b + b {
+  transform: translateY(-12%) skewY(10deg);
+}
+.study:hover .proof-2 i {
+  transform: translateX(460%);
+}
+.study:hover .proof-0 path {
+  stroke-dasharray: 6 2;
+  animation: links 0.7s linear infinite;
+}
+@keyframes links {
+  to {
+    stroke-dashoffset: -16;
+  }
+}

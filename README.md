@@ -7,15 +7,17 @@ React/Vite portfolio with English and Slovak content, research publications, an 
 
 Install from `package-lock.json` with `npm ci`, then run `npm run dev`. Build with `npm run build`.
 
-## Vision studies — current edition
+## Flight deck — current edition
 
-The English and Slovak pages are pre-rendered by Vite from `src/cinema/pages.ts`. Work, publications and contact links work without JavaScript. The homepage opens with Jaroslav’s work and an interactive photograph, followed by research studies, Rooftop Cinema and a collaboration invitation. Styles and the opening layout live in `src/cinema/edition.css` and `src/cinema/field-guide.ts`.
+The English and Slovak pages are pre-rendered by Vite from `src/cinema/pages.ts`. Work, publications and contact links work without JavaScript. The homepage opens with three flying research frames. Click one to reveal its question and project link, or choose the bird to cycle through them. Without JavaScript each frame is a direct link. A collaboration picker passes the topic to the contact form without transmitting any personal data.
+
+The [original hummingbird illustration](docs/prism-swift.md) is animated with a WebGL2 feather rig (`plumage.ts`) and a 2D light field (`spectrum.ts`). Without WebGL, the local WebP remains visible. Motion pauses offscreen or when the tab is hidden. Settings respect reduced motion and a manual pause. Select **Play Echo** to play notes on A/S/D/F or repeat three patterns with the pads. Audio is off until explicitly enabled. No microphone access or remote calls.
 
 The HiRISE photograph (PIA22512; NASA/JPL-Caltech/University of Arizona) is included locally as `public/lyot-dune.webp`. `edge-study.ts` derives a Sobel edge image and a five-colour luminance map from it. A native range input clips the selected result; dragging never recomputes the pixels. Without scripting, visitors see the original image with its credit. This is an illustration of image processing, not a result from a Mars research project.
 
 The light/dark switch starts with the system preference and persists a manual choice under `jv:theme`. The first-paint theme is set in `index.html`; subsequent changes and lab components use `src/cinema/theme.ts`.
 
-After building, run `node scripts/atlas-test.cjs` with Playwright available and Chrome installed to exercise both languages, mobile navigation, static fallbacks and game flows. To test the three responsive widths and theme persistence, serve the build with `npm run preview -- --host 127.0.0.1 --port 4219` and run `node scripts/edition-test.cjs` (or set `EDITION_URL`). Screenshots go to `.codex-tools/cinema` and `.codex-tools/edition`.
+After building, run `node scripts/atlas-test.cjs` with Playwright available and Chrome installed to exercise both languages, mobile navigation, static fallbacks and game flows. To test the three responsive widths and theme persistence, serve the build with `npm run preview -- --host 127.0.0.1 --port 4219` and run `node scripts/edition-test.cjs` (or set `EDITION_URL`). Run `node scripts/flight-test.cjs` against the same preview for WebGL, keyboard / touch capture, the Echo game and contact topics. Screenshots go to `.codex-tools/cinema` and `.codex-tools/edition`.
 
 ## Signal Room — interactive edition
 

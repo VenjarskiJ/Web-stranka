@@ -1,5 +1,7 @@
 import "./cinema.css";
 import "./edition.css";
+import "./flight-deck.css";
+import { fly } from "./flight-deck";
 import { bindTheme } from "./theme";
 import { inspectEdges } from "./edge-study";
 bindTheme();
@@ -35,8 +37,20 @@ function redirect() {
 redirect();
 window.addEventListener("hashchange", redirect);
 if (path === "") {
+  const deck = document.querySelector<HTMLElement>(".flight-deck");
+  if (deck) fly(deck, sk);
   const specimen = document.querySelector<HTMLElement>(".specimen");
-  if (specimen) void inspectEdges(specimen, sk);
+  if (specimen) {
+    const lazy = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        lazy.disconnect();
+        void inspectEdges(specimen, sk);
+      },
+      { rootMargin: "420px" },
+    );
+    lazy.observe(specimen);
+  }
   const cinema = document.querySelector<HTMLElement>(".cinemascope");
   if (cinema) {
     const near = new IntersectionObserver(
@@ -100,6 +114,26 @@ document.querySelectorAll<HTMLButtonElement>(".cite").forEach((button) => {
 });
 const form = document.querySelector<HTMLFormElement>("#contact");
 if (form) {
+  const topic = new URLSearchParams(location.search).get("topic");
+  const select = form.querySelector("select")!;
+  const topicIndex = ["research", "prototype", "teaching"].indexOf(topic ?? "");
+  if (topicIndex >= 0) select.selectedIndex = topicIndex;
+  const hints = sk
+    ? [
+        "Čo skúmaš a aké dáta máš k dispozícii?",
+        "Čo má prototyp zvládnuť a na akom zariadení?",
+        "Pre koho je workshop a čo sa má naučiť?",
+      ]
+    : [
+        "What are you investigating, and what data do you have?",
+        "What should the prototype do and on what hardware?",
+        "Who will attend, and what would you like them to learn?",
+      ];
+  const updateHint = () => {
+    form.querySelector("textarea")!.placeholder = hints[select.selectedIndex];
+  };
+  updateHint();
+  select.addEventListener("change", updateHint);
   function draft() {
     const data = new FormData(form);
     return {
